@@ -234,6 +234,33 @@
         ctx.fillRect(sx - 8, sy - thick * 0.7, 16, Math.round(thick * 1.4));
         ctx.fillStyle = coreCol;
         ctx.fillRect(sx - 4, sy - thick * 0.4, 8, Math.round(thick * 0.8));
+
+        // Leading beam head sphere & energy flare
+        const headX = b.dir > 0 ? ex : leftX;
+        const headR = Math.round(thick * 0.85);
+        ctx.fillStyle = outerCol;
+        ctx.beginPath();
+        ctx.arc(headX, sy, headR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = midCol;
+        ctx.beginPath();
+        ctx.arc(headX, sy, Math.round(headR * 0.65), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = coreCol;
+        ctx.beginPath();
+        ctx.arc(headX, sy, Math.round(headR * 0.35), 0, Math.PI * 2);
+        ctx.fill();
+
+        // Spiraling Ki energy rings along the beam
+        const t = performance.now() / 1000;
+        ctx.strokeStyle = coreCol;
+        ctx.lineWidth = 1.5;
+        for (let rx = leftX + 24; rx < leftX + w - 16; rx += 36) {
+          const waveY = Math.sin(t * 18 + rx * 0.08) * (thick * 0.4);
+          ctx.beginPath();
+          ctx.ellipse(rx, sy + waveY, 5, Math.max(2, Math.round(thick * 0.35)), 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
       }
 
       // Render Projectiles

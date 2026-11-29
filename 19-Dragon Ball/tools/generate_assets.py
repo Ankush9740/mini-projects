@@ -3,8 +3,14 @@ Generate refined 16-bit SNES/GBA-quality pixel-art spritesheets for Goku,
 enemies, bosses, multi-layer Rocky Wasteland backgrounds, and living-world
 props/obstacles for DRAGON BALL: SAIYAN LEGACY.
 
-Reflects authentic Akira Toriyama Dragon Ball art direction, matching
-assets/sprites/main-character.jpg and classic 16-bit fighting games.
+Accurately translates Akira Toriyama's character design and the reference
+image assets/sprites/main-character.jpg:
+- Spiky hair silhouette with distinctive lobe spikes & forehead bangs
+- Intense angular martial-arts eyes with emerald iris for SSJ
+- Orange dogi with V-neck navy undershirt & broad shoulder straps
+- Muscular forearms with thick navy wristbands and clenched fists
+- Billowy martial arts pants bunched at knees
+- Royal navy boots with vertical red stripe & yellow top laces
 """
 import os
 import math
@@ -21,39 +27,38 @@ CLEAR = (0, 0, 0, 0)
 OUTLINE = (18, 14, 24, 255)
 
 # ---------------------------------------------------------------------------
-# 16-BIT PALETTES
+# 16-BIT PALETTES (Curated from classic Dragon Ball arcade games & reference)
 # ---------------------------------------------------------------------------
 PAL_GOKU_BASE = {
     ".": CLEAR,
     "K": OUTLINE,
     # Hair: Inky blue-black with deep indigo sheen
-    "H": (22, 22, 34, 255),
-    "h": (52, 56, 86, 255),
-    "d": (12, 12, 20, 255),
-    "m": (82, 88, 128, 255),     # Hair rim sheen
+    "H": (20, 20, 32, 255),
+    "h": (50, 54, 84, 255),
+    "d": (10, 10, 18, 255),
+    "m": (80, 86, 126, 255),
     # Skin: Warm golden martial artist peach (matches ref)
     "S": (246, 202, 156, 255),
     "L": (255, 226, 192, 255),
     "s": (202, 142, 98, 255),
-    "v": (158, 98, 62, 255),      # Deep muscle crease
+    "v": (156, 96, 60, 255),
     # Face & Eyes
     "W": (248, 248, 255, 255),
     "E": (18, 20, 30, 255),
-    "e": (18, 20, 30, 255),
     # Dogi: Iconic Dragon Ball orange with rich folds
     "O": (242, 108, 14, 255),
     "G": (255, 156, 44, 255),
     "o": (188, 66, 8, 255),
-    "u": (136, 44, 6, 255),      # Deep gi shadow
+    "u": (136, 44, 6, 255),
     # Undershirt, Belt, Boots: Royal navy blue
     "B": (22, 98, 186, 255),
     "C": (54, 148, 236, 255),
     "b": (14, 62, 128, 255),
     "z": (8, 38, 86, 255),
     # Boot details (matches main-character.jpg)
-    "R": (224, 36, 36, 255),     # Red vertical ribbon
-    "Y": (248, 214, 42, 255),    # Golden ankle ties
-    "M": (255, 248, 216, 255),   # Energy highlight
+    "R": (224, 36, 36, 255),
+    "Y": (248, 214, 42, 255),
+    "M": (255, 248, 216, 255),
 }
 
 PAL_GOKU_SSJ = {
@@ -62,14 +67,9 @@ PAL_GOKU_SSJ = {
     "H": (248, 208, 24, 255),
     "h": (255, 246, 114, 255),
     "d": (206, 144, 10, 255),
-    "m": (255, 254, 188, 255),   # Brilliant hair peak sheen
-    # Eyes: Iconic emerald green
+    "m": (255, 254, 188, 255),
+    # Eyes: Iconic emerald green (matches ref)
     "E": (28, 198, 88, 255),
-    "e": (14, 138, 54, 255),
-    # Skin: Slightly more radiant under SSJ aura
-    "S": (250, 208, 162, 255),
-    "L": (255, 236, 204, 255),
-    "s": (208, 148, 104, 255),
     # Gi: Saturated glowing orange
     "O": (250, 118, 18, 255),
     "G": (255, 178, 60, 255),
@@ -83,16 +83,16 @@ PAL_GOKU_SSJ = {
 PAL_SCOUT = {
     ".": CLEAR,
     "K": OUTLINE,
-    "W": (236, 238, 248, 255),   # White armor plates
+    "W": (236, 238, 248, 255),
     "L": (255, 255, 255, 255),
     "w": (158, 164, 192, 255),
-    "P": (116, 58, 162, 255),    # Purple body suit
+    "P": (116, 58, 162, 255),
     "p": (68, 30, 102, 255),
     "V": (154, 94, 204, 255),
-    "S": (142, 192, 228, 255),   # Alien teal-blue skin
+    "S": (142, 192, 228, 255),
     "s": (94, 138, 178, 255),
     "T": (188, 226, 250, 255),
-    "G": (74, 244, 112, 255),    # Glowing green scouter lens
+    "G": (74, 244, 112, 255),    # Scouter green
     "g": (32, 158, 64, 255),
     "R": (228, 54, 62, 255),
     "Y": (242, 194, 64, 255),
@@ -101,56 +101,52 @@ PAL_SCOUT = {
 PAL_GREMLIN = {
     ".": CLEAR,
     "K": OUTLINE,
-    # Saibaman mottled green bio-skin
-    "G": (84, 182, 58, 255),
+    "G": (84, 182, 58, 255),     # Saibaman green
     "L": (146, 232, 92, 255),
     "g": (44, 116, 32, 255),
-    "d": (26, 74, 20, 255),      # Deep cranium fissure
-    "B": (148, 104, 60, 255),    # Earthy biological carapace
+    "d": (24, 70, 18, 255),      # Brain fissure
+    "B": (148, 104, 60, 255),
     "b": (96, 62, 32, 255),
     "T": (192, 146, 94, 255),
-    "R": (242, 44, 48, 255),     # Sunken red predatory eyes
-    "W": (248, 244, 222, 255),   # Fangs & claws
+    "R": (242, 44, 48, 255),     # Crimson eyes
+    "W": (248, 244, 222, 255),   # Fangs
 }
 
 PAL_BLASTER = {
     ".": CLEAR,
     "K": OUTLINE,
-    "A": (52, 60, 94, 255),      # Dark tactical battle armor
+    "A": (52, 60, 94, 255),
     "L": (88, 98, 144, 255),
     "a": (28, 32, 56, 255),
-    "C": (202, 48, 142, 255),    # Crimson cape & accents
+    "C": (202, 48, 142, 255),    # Crimson cape
     "c": (124, 24, 88, 255),
     "M": (248, 112, 196, 255),
-    "S": (198, 160, 224, 255),   # Alien lavender skin
+    "S": (198, 160, 224, 255),
     "s": (142, 104, 168, 255),
-    "R": (255, 68, 76, 255),     # Glowing targeting visor
-    "Y": (255, 222, 74, 255),    # Ki blaster muzzle charge
+    "R": (255, 68, 76, 255),     # Visor
+    "Y": (255, 222, 74, 255),
 }
 
 PAL_BRUTE = {
     ".": CLEAR,
     "K": OUTLINE,
-    # Saiyan Titan tan skin
     "S": (226, 164, 118, 255),
     "L": (250, 200, 156, 255),
     "s": (164, 106, 72, 255),
     "v": (122, 72, 44, 255),
-    # Saiyan battle armor: dark gray & golden wings
     "A": (38, 42, 64, 255),
     "a": (20, 22, 38, 255),
     "Y": (240, 186, 40, 255),
     "G": (255, 226, 98, 255),
     "y": (164, 118, 18, 255),
-    "W": (246, 246, 250, 255),   # Boots & gloves
-    "R": (232, 44, 48, 255),     # Scouter lens
+    "W": (246, 246, 250, 255),
+    "R": (232, 44, 48, 255),
     "H": (24, 22, 30, 255),
 }
 
 PAL_BOSS1 = {
     ".": CLEAR,
     "K": OUTLINE,
-    # Raditz-style wild cascading mane
     "H": (20, 18, 32, 255),
     "h": (58, 56, 94, 255),
     "d": (10, 8, 18, 255),
@@ -162,7 +158,7 @@ PAL_BOSS1 = {
     "Y": (218, 168, 62, 255),
     "G": (250, 210, 104, 255),
     "y": (148, 106, 32, 255),
-    "R": (220, 42, 58, 255),     # Crimson leg straps & scouter
+    "R": (220, 42, 58, 255),
     "W": (248, 248, 255, 255),
 }
 
@@ -202,19 +198,19 @@ PAL_BOSS3 = {
 PAL_BOSS4 = {
     ".": CLEAR,
     "K": OUTLINE,
-    # Emperor Frost (Frieza Final Form sleek bio-armor)
-    "W": (242, 244, 254, 255),   # Stark gleaming white skin
-    "L": (255, 255, 255, 255),   # Specular white rim
-    "w": (180, 184, 212, 255),   # Cool lavender-gray shadow
+    # Emperor Frost (Frieza Final Form sleek white bio-armor)
+    "W": (242, 244, 254, 255),
+    "L": (255, 255, 255, 255),
+    "w": (180, 184, 212, 255),
     "P": (138, 44, 184, 255),    # Lustrous purple bio-gem domes
-    "p": (76, 18, 112, 255),     # Deep gem shadow
-    "C": (228, 146, 255, 255),   # Gem specular reflection
-    "R": (248, 44, 68, 255),     # Sinister crimson eyes
+    "p": (76, 18, 112, 255),
+    "C": (228, 146, 255, 255),   # Gem highlight
+    "R": (248, 44, 68, 255),     # Piercing crimson eyes
 }
 
 
 # ---------------------------------------------------------------------------
-# PIXEL ART DRAWING PRIMITIVES
+# DRAWING PRIMITIVES & GRID BUILDER
 # ---------------------------------------------------------------------------
 def new_frame(w=64, h=64):
     return [[None for _ in range(w)] for _ in range(h)]
@@ -296,7 +292,6 @@ def tri(grid, x0, y0, x1, y1, x2, y2, ch):
 
 
 def add_outline(grid, outline_ch="K"):
-    """Crisp retro 1-pixel boundary around any non-transparent pixel."""
     h, w = len(grid), len(grid[0])
     out = [row[:] for row in grid]
     for y in range(h):
@@ -331,86 +326,76 @@ def build_sheet(frames, palette, cell_w=64, cell_h=64):
 
 
 # ---------------------------------------------------------------------------
-# HIGH-FIDELITY GOKU SPRITES (64x64, 38 frames, feet at y=58)
+# GOKU SPRITES (64x64, 38 frames, feet anchored at y=58)
 #
-# Accurately translates Akira Toriyama's character design and the reference
-# image assets/sprites/main-character.jpg:
-# - Spiky hair silhouette with distinctive lobe spikes & forehead bangs
-# - Intense angular martial-arts eyes with emerald iris for SSJ
-# - Orange dogi with V-neck navy undershirt & broad shoulder straps
-# - Muscular forearms with thick navy wristbands and clenched fists
-# - Billowy martial arts pants bunched at knees
-# - Royal navy boots with vertical red stripe & yellow top laces
+# Reflects authentic Akira Toriyama Dragon Ball art direction:
+# - Solid heroic proportions (broad chest, defined deltoids, athletic jaw)
+# - Iconic spiky hair (Lobe clusters for Base, 5 towering golden blades for SSJ)
+# - Fierce angular martial arts eyes with emerald iris for SSJ
+# - Orange Dogi with navy V-neck undershirt, thick navy wristbands, and
+#   royal navy boots with vertical red stripe & golden ankle cord.
 # ---------------------------------------------------------------------------
 def draw_goku_head(g, cx, cy, ssj=False, mouth="neutral", look_up=0, tilt=0):
-    # Base head & jaw structure (athletic Toriyama jaw profile)
-    ellipse(g, cx, cy + 1, 5.4, 5.0, "S")
-    # Jaw / chin contour
-    rect(g, cx - 2 + tilt, cy + 4, 6, 2, "S")
-    put(g, cx - 1 + tilt, cy + 6, "S")
-    put(g, cx + tilt, cy + 6, "S")
-    put(g, cx + 1 + tilt, cy + 6, "s")
+    # Head & jaw silhouette (athletic Toriyama martial artist profile)
+    ellipse(g, cx + tilt, cy + 1, 5.8, 5.2, "S")
+    rect(g, cx - 3 + tilt, cy + 4, 7, 3, "S")
+    put(g, cx - 1 + tilt, cy + 7, "S")
+    put(g, cx + tilt, cy + 7, "S")
+    put(g, cx + 1 + tilt, cy + 7, "s")
     # Temple & ear
-    rect(g, cx - 5, cy, 2, 4, "s")
-    put(g, cx - 4, cy + 1, "S")
-    put(g, cx + 4, cy + 3, "L")           # Cheek highlight
+    rect(g, cx - 6 + tilt, cy, 2, 4, "s")
+    put(g, cx - 5 + tilt, cy + 1, "S")
+    put(g, cx + 4 + tilt, cy + 3, "L")
 
     if ssj:
         # SUPER SAIYAN: 5 massive flared golden blade locks (matches main-character.jpg)
-        # Main mass
-        ellipse(g, cx - 1, cy - 6, 7.2, 5.0, "H")
+        ellipse(g, cx - 1, cy - 6, 7.5, 5.2, "H")
         # Far-left flaring spike
-        tri(g, cx - 7, cy + 1, cx - 14, cy - 4, cx - 4, cy - 6, "H")
-        tri(g, cx - 14, cy - 4, cx - 12, cy - 10, cx - 4, cy - 6, "h")
+        tri(g, cx - 7, cy + 1, cx - 15, cy - 4, cx - 4, cy - 6, "H")
+        line(g, cx - 14, cy - 4, cx - 5, cy - 5, "h")
         # Mid-left towering blade
-        tri(g, cx - 6, cy - 3, cx - 14, cy - 12, cx - 1, cy - 8, "H")
-        line(g, cx - 12, cy - 10, cx - 4, cy - 6, "h")
+        tri(g, cx - 6, cy - 3, cx - 15, cy - 13, cx - 1, cy - 8, "H")
+        line(g, cx - 13, cy - 11, cx - 4, cy - 6, "h")
         # Top-center towering blade (highest peak)
-        tri(g, cx - 5, cy - 6, cx - 5, cy - 18, cx + 2, cy - 8, "H")
-        line(g, cx - 4, cy - 16, cx - 1, cy - 8, "m")
-        line(g, cx - 5, cy - 17, cx - 3, cy - 9, "h")
+        tri(g, cx - 5, cy - 6, cx - 5, cy - 19, cx + 2, cy - 8, "H")
+        line(g, cx - 4, cy - 17, cx - 1, cy - 8, "m")
+        line(g, cx - 5, cy - 18, cx - 3, cy - 9, "h")
         # Upper-right towering blade
-        tri(g, cx - 1, cy - 6, cx + 2, cy - 18, cx + 5, cy - 7, "H")
-        line(g, cx + 2, cy - 16, cx + 3, cy - 8, "m")
-        line(g, cx + 1, cy - 16, cx + 3, cy - 8, "h")
+        tri(g, cx - 1, cy - 6, cx + 2, cy - 19, cx + 6, cy - 7, "H")
+        line(g, cx + 2, cy - 17, cx + 3, cy - 8, "m")
+        line(g, cx + 1, cy - 17, cx + 3, cy - 8, "h")
         # Right temple flaring horn
-        tri(g, cx + 2, cy - 6, cx + 8, cy - 15, cx + 7, cy - 4, "H")
-        line(g, cx + 7, cy - 13, cx + 6, cy - 6, "h")
-        tri(g, cx + 4, cy - 3, cx + 12, cy - 8, cx + 7, cy + 1, "H")
-        # Deep hair shadows at crevices
+        tri(g, cx + 2, cy - 6, cx + 9, cy - 15, cx + 8, cy - 4, "H")
+        line(g, cx + 8, cy - 13, cx + 7, cy - 6, "h")
+        tri(g, cx + 4, cy - 3, cx + 13, cy - 8, cx + 8, cy + 1, "H")
+        # Hair crevice shadows
         line(g, cx - 11, cy - 7, cx - 5, cy - 4, "d")
         line(g, cx + 8, cy - 6, cx + 5, cy - 2, "d")
-        # Iconic forehead bangs: prominent left bang curving over eye + right bang
-        tri(g, cx - 5, cy - 4, cx - 6, cy + 1, cx - 2, cy - 1, "H")
-        line(g, cx - 5, cy - 2, cx - 5, cy + 1, "h")
-        tri(g, cx - 1, cy - 5, cx - 1, cy + 0.5, cx + 2, cy - 2, "H")
-        line(g, cx - 1, cy - 2, cx - 1, cy, "h")
-        tri(g, cx + 2, cy - 5, cx + 5, cy + 1, cx + 5, cy - 2, "H")
+        # Forehead bangs
+        tri(g, cx - 5 + tilt, cy - 4, cx - 6 + tilt, cy + 1, cx - 2 + tilt, cy - 1, "H")
+        line(g, cx - 5 + tilt, cy - 2, cx - 5 + tilt, cy + 1, "h")
+        tri(g, cx - 1 + tilt, cy - 5, cx - 1 + tilt, cy + 0.5, cx + 2 + tilt, cy - 2, "H")
+        line(g, cx - 1 + tilt, cy - 2, cx - 1 + tilt, cy, "h")
+        tri(g, cx + 2 + tilt, cy - 5, cx + 5 + tilt, cy + 1, cx + 5 + tilt, cy - 2, "H")
     else:
-        # BASE GOKU: Legendary Son Goku black spiky hair
-        # Main mass
-        ellipse(g, cx - 1, cy - 5, 6.8, 4.4, "H")
-        # 4 iconic leftward sweeping spikes
-        tri(g, cx - 5, cy + 1, cx - 15, cy + 2, cx - 4, cy - 3, "H")
-        tri(g, cx - 5, cy - 1, cx - 16, cy - 5, cx - 2, cy - 6, "H")
-        line(g, cx - 14, cy - 4, cx - 6, cy - 4, "h")
-        tri(g, cx - 5, cy - 3, cx - 13, cy - 13, cx, cy - 6, "H")
-        line(g, cx - 11, cy - 11, cx - 3, cy - 6, "h")
-        # Top crest spike
-        tri(g, cx - 3, cy - 5, cx - 2, cy - 17, cx + 3, cy - 6, "H")
-        line(g, cx - 2, cy - 15, cx, cy - 7, "m")
-        # Right sweep spikes
-        tri(g, cx + 1, cy - 4, cx + 10, cy - 11, cx + 6, cy - 2, "H")
-        line(g, cx + 8, cy - 9, cx + 5, cy - 4, "h")
-        tri(g, cx + 3, cy - 1, cx + 12, cy - 3, cx + 5, cy + 1, "H")
-        # Crevice shadow
+        # BASE GOKU: Son Goku spiky black hair
+        ellipse(g, cx - 1, cy - 5, 7.2, 4.6, "H")
+        tri(g, cx - 5, cy + 1, cx - 16, cy + 2, cx - 4, cy - 3, "H")
+        tri(g, cx - 5, cy - 1, cx - 17, cy - 5, cx - 2, cy - 6, "H")
+        line(g, cx - 15, cy - 4, cx - 6, cy - 4, "h")
+        tri(g, cx - 5, cy - 3, cx - 14, cy - 13, cx, cy - 6, "H")
+        line(g, cx - 12, cy - 11, cx - 3, cy - 6, "h")
+        tri(g, cx - 3, cy - 5, cx - 2, cy - 18, cx + 3, cy - 6, "H")
+        line(g, cx - 2, cy - 16, cx, cy - 7, "m")
+        tri(g, cx + 1, cy - 4, cx + 11, cy - 11, cx + 6, cy - 2, "H")
+        line(g, cx + 9, cy - 9, cx + 5, cy - 4, "h")
+        tri(g, cx + 3, cy - 1, cx + 13, cy - 3, cx + 5, cy + 1, "H")
         line(g, cx - 12, cy - 4, cx - 5, cy - 2, "d")
-        # Distinctive front forehead bangs
-        tri(g, cx - 5, cy - 4, cx - 6, cy + 1, cx - 2, cy - 1, "H")
-        tri(g, cx - 1, cy - 5, cx, cy + 0.5, cx + 2, cy - 2, "H")
-        tri(g, cx + 3, cy - 4, cx + 5, cy, cx + 5, cy - 2, "H")
+        tri(g, cx - 5 + tilt, cy - 4, cx - 6 + tilt, cy + 1, cx - 2 + tilt, cy - 1, "H")
+        tri(g, cx - 1 + tilt, cy - 5, cx + tilt, cy + 0.5, cx + 2 + tilt, cy - 2, "H")
+        tri(g, cx + 3 + tilt, cy - 4, cx + 5 + tilt, cy, cx + 5 + tilt, cy - 2, "H")
 
-    # Sharp Akira Toriyama angled anime eye & brow
+    # Fierce angled Akira Toriyama martial arts eye & brow
     ey = cy - look_up
     put(g, cx + 1 + tilt, ey, "W")
     put(g, cx + 2 + tilt, ey, "W")
@@ -419,78 +404,76 @@ def draw_goku_head(g, cx, cy, ssj=False, mouth="neutral", look_up=0, tilt=0):
     put(g, cx + 2 + tilt, ey + 1, "E")
     put(g, cx + 3 + tilt, ey + 1, "E")
     if ssj:
-        # Emerald iris specular accent
         put(g, cx + 2 + tilt, ey, "h")
-    # Slanted fierce martial arts brow ridge
+    # Slanted brow
     put(g, cx + tilt, ey - 2, "K")
     put(g, cx + 1 + tilt, ey - 1, "K")
     put(g, cx + 2 + tilt, ey - 1, "K")
     put(g, cx + 3 + tilt, ey - 1, "K")
-    # Toriyama cheek action mark
     put(g, cx + 2 + tilt, ey + 3, "s")
 
     # Expressive mouth
     if mouth == "shout":
         rect(g, cx + 1 + tilt, cy + 3, 4, 3, "K")
-        rect(g, cx + 2 + tilt, cy + 3, 2, 1, "W")   # Top teeth
-        put(g, cx + 2 + tilt, cy + 4, "R")           # Tongue
+        rect(g, cx + 2 + tilt, cy + 3, 2, 1, "W")
+        put(g, cx + 2 + tilt, cy + 4, "R")
     elif mouth == "grit":
         line(g, cx + tilt, cy + 3, cx + 4 + tilt, cy + 3, "W")
         put(g, cx + tilt, cy + 4, "K")
         put(g, cx + 4 + tilt, cy + 4, "K")
     else:
         line(g, cx + 1 + tilt, cy + 3, cx + 4 + tilt, cy + 3, "K")
-        put(g, cx + 4 + tilt, cy + 2, "K")           # Subtle confident smirk
+        put(g, cx + 4 + tilt, cy + 2, "K")
 
 
 def draw_goku_torso(g, cx, cy, lean=0, sash_swing=0, broad=0):
-    # Muscular neck & trapezoids
-    rect(g, cx - 2 + lean, cy - 2, 5 + broad, 4, "s")
+    # Muscular neck
+    rect(g, cx - 2 + lean, cy - 2, 6 + broad, 4, "s")
     put(g, cx + lean, cy - 1, "S")
     put(g, cx + 1 + lean, cy - 1, "L")
 
-    # Broad orange Dogi torso
-    w_top = 7 + broad
-    tri(g, cx - w_top + lean, cy + 1, cx + w_top + lean, cy + 1, cx + 5 + lean, cy + 12, "O")
-    tri(g, cx - w_top + lean, cy + 1, cx - 5 + lean, cy + 12, cx + 5 + lean, cy + 12, "O")
+    # Orange Dogi torso
+    w_top = 8 + broad
+    tri(g, cx - w_top + lean, cy + 1, cx + w_top + lean, cy + 1, cx + 6 + lean, cy + 12, "O")
+    tri(g, cx - w_top + lean, cy + 1, cx - 6 + lean, cy + 12, cx + 6 + lean, cy + 12, "O")
     rect(g, cx - w_top + lean, cy + 1, (w_top * 2) + 1, 3, "O")
-    # Gi fold shading
+    # Fold shading
     rect(g, cx - w_top + 1 + lean, cy + 2, 2, 10, "o")
     line(g, cx + w_top - 3 + lean, cy + 3, cx + w_top - 1 + lean, cy + 9, "G")
     line(g, cx - w_top + 2 + lean, cy + 5, cx - w_top + 2 + lean, cy + 11, "u")
 
-    # Royal blue undershirt V-neck opening (matches main-character.jpg)
-    tri(g, cx - 1 + lean, cy + 1, cx + 4 + lean, cy + 1, cx + 2 + lean, cy + 6, "B")
+    # Royal blue undershirt V-neck opening (matches ref)
+    tri(g, cx - 2 + lean, cy + 1, cx + 4 + lean, cy + 1, cx + 1 + lean, cy + 6, "B")
     put(g, cx + 1 + lean, cy + 2, "C")
-    line(g, cx - 2 + lean, cy + 1, cx + 1 + lean, cy + 7, "o")
-    line(g, cx + 4 + lean, cy + 1, cx + 2 + lean, cy + 7, "o")
+    line(g, cx - 3 + lean, cy + 1, cx + lean, cy + 7, "o")
+    line(g, cx + 5 + lean, cy + 1, cx + 2 + lean, cy + 7, "o")
 
     # Navy Obi Belt & dangling sash
-    rect(g, cx - 5 + lean, cy + 11, 11 + broad, 2, "B")
-    rect(g, cx - 5 + lean, cy + 12, 4, 1, "b")
+    rect(g, cx - 6 + lean, cy + 11, 13 + broad, 2, "B")
+    rect(g, cx - 6 + lean, cy + 12, 4, 1, "b")
     rect(g, cx - 1 + lean, cy + 11, 4, 1, "C")
-    line(g, cx - 4 + lean, cy + 12, cx - 9 + lean - sash_swing, cy + 18, "B", 2)
-    line(g, cx - 3 + lean, cy + 12, cx - 7 + lean - sash_swing, cy + 16, "C", 1)
+    line(g, cx - 5 + lean, cy + 12, cx - 10 + lean - sash_swing, cy + 18, "B", 2)
+    line(g, cx - 4 + lean, cy + 12, cx - 8 + lean - sash_swing, cy + 16, "C", 1)
 
     # Gi waist skirt flare
-    rect(g, cx - 5 + lean, cy + 13, 11 + broad, 2, "O")
-    rect(g, cx - 5 + lean, cy + 14, 3, 1, "o")
+    rect(g, cx - 6 + lean, cy + 13, 13 + broad, 2, "O")
+    rect(g, cx - 6 + lean, cy + 14, 4, 1, "o")
 
 
-def draw_goku_arm(g, sx, sy, ex, ey, hx, hy, fist_size=2.4):
+def draw_goku_arm(g, sx, sy, ex, ey, hx, hy, fist_size=2.8):
     # Blue undershirt sleeve cap
     s_start_x = sx + (ex - sx) * 0.12
     s_start_y = sy + (ey - sy) * 0.12
-    capsule(g, s_start_x, s_start_y, sx + (ex - sx) * 0.44, sy + (ey - sy) * 0.44, 2.7, 2.4, "B", "C", "b")
+    capsule(g, s_start_x, s_start_y, sx + (ex - sx) * 0.44, sy + (ey - sy) * 0.44, 3.0, 2.6, "B", "C", "b")
     # Muscular upper bicep
-    capsule(g, sx + (ex - sx) * 0.38, sy + (ey - sy) * 0.38, ex, ey, 2.4, 2.1, "S", "L", "s")
+    capsule(g, sx + (ex - sx) * 0.38, sy + (ey - sy) * 0.38, ex, ey, 2.7, 2.3, "S", "L", "s")
     # Forearm
     mx = ex + (hx - ex) * 0.52
     my = ey + (hy - ey) * 0.52
-    capsule(g, ex, ey, mx, my, 2.2, 2.0, "S", "L", "s")
-    # Thick Royal Blue Wristband (matches main-character.jpg)
-    capsule(g, mx, my, hx, hy, 2.2, 2.1, "B", "C", "b")
-    # Clenched martial arts fist with highlighted knuckles
+    capsule(g, ex, ey, mx, my, 2.4, 2.2, "S", "L", "s")
+    # Royal Blue Wristband (matches ref)
+    capsule(g, mx, my, hx, hy, 2.5, 2.4, "B", "C", "b")
+    # Clenched martial arts fist
     ellipse(g, hx, hy, fist_size, fist_size, "S")
     put(g, hx + 0.6, hy - 0.6, "L")
     put(g, hx - 0.5, hy + 0.6, "s")
@@ -498,20 +481,20 @@ def draw_goku_arm(g, sx, sy, ex, ey, hx, hy, fist_size=2.4):
 
 def draw_goku_leg(g, hx, hy, kx, ky, fx, fy):
     # Baggy orange martial arts pants with bunching fold creases
-    capsule(g, hx, hy, kx, ky, 3.6, 3.1, "O", "G", "o")
-    capsule(g, kx, ky, fx, fy - 4, 3.1, 2.4, "O", "G", "o")
+    capsule(g, hx, hy, kx, ky, 4.0, 3.4, "O", "G", "o")
+    capsule(g, kx, ky, fx, fy - 4, 3.4, 2.8, "O", "G", "o")
     put(g, kx, ky + 1, "o")
     put(g, kx - 1, ky + 2, "u")
 
     # Iconic Dragon Ball Boots (Royal navy, vertical red stripe, gold ties)
-    capsule(g, fx, fy - 4, fx, fy, 2.6, 2.6, "B", "C", "b")
-    rect(g, fx - 2, fy - 1, 6, 3, "B")
-    # Bright golden ankle collar / ties across top of boot
-    line(g, fx - 2, fy - 3, fx + 2, fy - 3, "Y")
-    # Vertical crimson center ribbon running down front of boot
+    capsule(g, fx, fy - 4, fx, fy, 3.0, 3.0, "B", "C", "b")
+    rect(g, fx - 2, fy - 1, 7, 3, "B")
+    # Golden ankle collar / ties
+    line(g, fx - 2, fy - 3, fx + 3, fy - 3, "Y")
+    # Vertical crimson center ribbon
     line(g, fx, fy - 2, fx, fy + 1, "R")
-    # Dark black boot sole grip
-    line(g, fx - 2, fy + 1, fx + 3, fy + 1, "K")
+    # Black boot sole grip
+    line(g, fx - 2, fy + 1, fx + 4, fy + 1, "K")
 
 
 def build_goku_frames(ssj=False):
@@ -617,7 +600,7 @@ def build_goku_frames(ssj=False):
     draw_goku_leg(g, 34, 43, 39, 49, 42, 57)
     draw_goku_torso(g, 31, 29, lean=3, sash_swing=4)
     draw_goku_arm(g, 27, 32, 22, 36, 19, 35)
-    draw_goku_arm(g, 36, 31, 45, 31, 54, 30, fist_size=2.8)
+    draw_goku_arm(g, 36, 31, 45, 31, 54, 30, fist_size=3.0)
     line(g, 44, 28, 51, 28, "M")
     line(g, 43, 33, 52, 33, "Y")
     draw_goku_head(g, 34, 21, ssj=ssj, mouth="shout", tilt=1)
@@ -637,7 +620,7 @@ def build_goku_frames(ssj=False):
     draw_goku_leg(g, 34, 42, 38, 49, 40, 57)
     draw_goku_torso(g, 31, 27, lean=2, sash_swing=5)
     draw_goku_arm(g, 26, 30, 22, 36, 20, 37)
-    draw_goku_arm(g, 35, 29, 42, 24, 50, 16, fist_size=2.8)
+    draw_goku_arm(g, 35, 29, 42, 24, 50, 16, fist_size=3.0)
     line(g, 46, 23, 52, 16, "M")
     draw_goku_head(g, 33, 19, ssj=ssj, mouth="shout", look_up=1)
     frames.append(g)
@@ -691,7 +674,7 @@ def build_goku_frames(ssj=False):
         draw_goku_arm(g, 26, 31, 22, 36, 20, 35)
         draw_goku_arm(g, 35, 31, 41, 31, hx, 30)
         if step == 1:
-            ellipse(g, hx + 2, 30, 2.4, 2.4, "Y")
+            ellipse(g, hx + 2, 30, 2.5, 2.5, "Y")
             put(g, hx + 2, 30, "M")
         draw_goku_head(g, 32 + step, 20, ssj=ssj, mouth="shout" if step else "grit")
         frames.append(g)
@@ -776,11 +759,11 @@ def build_goku_frames(ssj=False):
     frames.append(g)
 
     g = new_frame()
-    capsule(g, 11, 53, 24, 53, 3.2, 3.0, "O", "G", "o")
+    capsule(g, 11, 53, 24, 53, 3.4, 3.2, "O", "G", "o")
     rect(g, 10, 50, 5, 6, "B")
-    capsule(g, 25, 52, 38, 52, 4.2, 4.0, "O", "G", "o")
+    capsule(g, 25, 52, 38, 52, 4.4, 4.2, "O", "G", "o")
     rect(g, 25, 48, 3, 8, "B")
-    ellipse(g, 43, 52, 4.5, 4.0, "S")
+    ellipse(g, 43, 52, 4.6, 4.2, "S")
     tri(g, 46, 50, 55, 45, 51, 54, "H")
     tri(g, 44, 48, 52, 43, 49, 50, "H")
     frames.append(g)
@@ -811,25 +794,25 @@ def build_scout_frames():
     for dy, lean, legL, legR, armB, armF, mode in poses:
         g = new_frame()
         if mode == "ko2":
-            capsule(g, 12, 53, 24, 53, 3.0, 2.6, "P", "V", "p")
+            capsule(g, 12, 53, 24, 53, 3.2, 2.8, "P", "V", "p")
             rect(g, 10, 50, 5, 6, "W")
-            capsule(g, 25, 52, 38, 52, 4.2, 4.0, "W", "L", "w")
+            capsule(g, 25, 52, 38, 52, 4.4, 4.2, "W", "L", "w")
             rect(g, 26, 48, 3, 8, "P")
-            ellipse(g, 43, 52, 4.5, 4.0, "S")
+            ellipse(g, 43, 52, 4.8, 4.2, "S")
             rect(g, 43, 49, 3, 2, "G")
             frames.append(g)
             continue
 
         cx = 30 + lean
-        capsule(g, cx - 3, 42 + dy, legL[0], legL[1], 3.0, 2.5, "P", "V", "p")
-        capsule(g, legL[0], legL[1], legL[2], legL[3] - 2, 2.5, 2.1, "P", "V", "p")
+        capsule(g, cx - 3, 42 + dy, legL[0], legL[1], 3.2, 2.7, "P", "V", "p")
+        capsule(g, legL[0], legL[1], legL[2], legL[3] - 2, 2.7, 2.3, "P", "V", "p")
         rect(g, legL[2] - 2, legL[3] - 2, 6, 4, "W")
-        capsule(g, cx + 2, 42 + dy, legR[0], legR[1], 3.0, 2.5, "P", "V", "p")
-        capsule(g, legR[0], legR[1], legR[2], legR[3] - 2, 2.5, 2.1, "P", "V", "p")
+        capsule(g, cx + 2, 42 + dy, legR[0], legR[1], 3.2, 2.7, "P", "V", "p")
+        capsule(g, legR[0], legR[1], legR[2], legR[3] - 2, 2.7, 2.3, "P", "V", "p")
         rect(g, legR[2] - 2, legR[3] - 2, 6, 4, "W")
 
         # Frieza-force battle armor with pointed winged shoulder pauldrons
-        capsule(g, cx, 30 + dy, cx, 40 + dy, 5.5, 4.8, "W", "L", "w")
+        capsule(g, cx, 30 + dy, cx, 40 + dy, 5.8, 5.0, "W", "L", "w")
         rect(g, cx - 5, 38 + dy, 11, 2, "P")
         tri(g, cx - 7, 40 + dy, cx - 2, 40 + dy, cx - 6, 46 + dy, "W")
         tri(g, cx + 2, 40 + dy, cx + 7, 40 + dy, cx + 6, 46 + dy, "W")
@@ -838,17 +821,17 @@ def build_scout_frames():
         tri(g, cx - 11, 26 + dy, cx - 4, 29 + dy, cx - 5, 33 + dy, "W")
         tri(g, cx + 4, 29 + dy, cx + 11, 26 + dy, cx + 5, 33 + dy, "W")
 
-        capsule(g, cx - 5, 32 + dy, armB[0], armB[1], 2.0, 1.8, "P", "V", "p")
-        capsule(g, armB[0], armB[1], armB[2], armB[3], 1.8, 1.8, "S", "T", "s")
-        capsule(g, cx + 5, 32 + dy, armF[0], armF[1], 2.2, 2.0, "P", "V", "p")
-        capsule(g, armF[0], armF[1], armF[2], armF[3], 2.0, 2.0, "S", "T", "s")
-        ellipse(g, armF[2], armF[3], 2.2, 2.2, "S")
+        capsule(g, cx - 5, 32 + dy, armB[0], armB[1], 2.2, 2.0, "P", "V", "p")
+        capsule(g, armB[0], armB[1], armB[2], armB[3], 2.0, 2.0, "S", "T", "s")
+        capsule(g, cx + 5, 32 + dy, armF[0], armF[1], 2.4, 2.2, "P", "V", "p")
+        capsule(g, armF[0], armF[1], armF[2], armF[3], 2.2, 2.2, "S", "T", "s")
+        ellipse(g, armF[2], armF[3], 2.4, 2.4, "S")
 
         # Alien head with twin back-swept ear fins & glowing green scouter
         hx, hy = cx + 1, 21 + dy
-        ellipse(g, hx, hy + 1, 4.5, 4.7, "S")
+        ellipse(g, hx, hy + 1, 4.8, 5.0, "S")
         tri(g, hx - 4, hy - 2, hx - 9, hy - 6, hx - 2, hy - 4, "P")
-        ellipse(g, hx - 1, hy - 3, 4.8, 2.4, "P")
+        ellipse(g, hx - 1, hy - 3, 5.0, 2.6, "P")
         rect(g, hx - 3, hy - 1, 2, 3, "W")
         rect(g, hx, hy - 1, 5, 2, "G")
         put(g, hx + 4, hy - 1, "g")
@@ -884,33 +867,33 @@ def build_gremlin_frames():
             continue
 
         cx = 28 + lean
-        capsule(g, cx - 4, 46 + dy, legL[0], legL[1], 3.0, 2.3, "G", "L", "g")
-        capsule(g, legL[0], legL[1], legL[2], legL[3], 2.3, 1.9, "G", "L", "g")
+        capsule(g, cx - 4, 46 + dy, legL[0], legL[1], 3.2, 2.5, "G", "L", "g")
+        capsule(g, legL[0], legL[1], legL[2], legL[3], 2.5, 2.1, "G", "L", "g")
         put(g, legL[2] + 2, legL[3], "W")
-        capsule(g, cx + 3, 46 + dy, legR[0], legR[1], 3.0, 2.3, "G", "L", "g")
-        capsule(g, legR[0], legR[1], legR[2], legR[3], 2.3, 1.9, "G", "L", "g")
+        capsule(g, cx + 3, 46 + dy, legR[0], legR[1], 3.2, 2.5, "G", "L", "g")
+        capsule(g, legR[0], legR[1], legR[2], legR[3], 2.5, 2.1, "G", "L", "g")
         put(g, legR[2] + 3, legR[3], "W")
 
         # Hunched bio-torso with abdominal lines
-        ellipse(g, cx, 40 + dy, 6.8, 6.2, "G")
-        ellipse(g, cx + 1, 38 + dy, 3.6, 3.6, "L")
-        capsule(g, cx - 5, 37 + dy, armB[0], armB[1], 2.1, 1.8, "G", "L", "g")
-        capsule(g, armB[0], armB[1], armB[2], armB[3], 1.8, 1.6, "G", "L", "g")
+        ellipse(g, cx, 40 + dy, 7.2, 6.5, "G")
+        ellipse(g, cx + 1, 38 + dy, 3.8, 3.8, "L")
+        capsule(g, cx - 5, 37 + dy, armB[0], armB[1], 2.3, 2.0, "G", "L", "g")
+        capsule(g, armB[0], armB[1], armB[2], armB[3], 2.0, 1.8, "G", "L", "g")
         put(g, armB[2] + 2, armB[3], "W")
-        capsule(g, cx + 5, 37 + dy, armF[0], armF[1], 2.2, 1.9, "G", "L", "g")
-        capsule(g, armF[0], armF[1], armF[2], armF[3], 1.9, 1.7, "G", "L", "g")
+        capsule(g, cx + 5, 37 + dy, armF[0], armF[1], 2.4, 2.1, "G", "L", "g")
+        capsule(g, armF[0], armF[1], armF[2], armF[3], 2.1, 1.9, "G", "L", "g")
         line(g, armF[2] + 1, armF[3] - 1, armF[2] + 4, armF[3] - 2, "W")
         line(g, armF[2] + 1, armF[3] + 1, armF[2] + 4, armF[3] + 1, "W")
 
         # Forward-thrust bulbous cranium with distinct brain clefts
         hx, hy = cx + 4, 30 + dy
-        ellipse(g, hx, hy + 1, 5.8, 5.0, "G")
-        ellipse(g, hx, hy - 3, 5.4, 3.4, "B")
+        ellipse(g, hx, hy + 1, 6.2, 5.4, "G")
+        ellipse(g, hx, hy - 3, 5.8, 3.6, "B")
         line(g, hx - 3, hy - 4, hx + 3, hy - 4, "T")
-        # Deep cranium fissure
-        line(g, hx, hy - 5, hx, hy - 1, "d")
-        line(g, hx - 2, hy - 3, hx - 2, hy - 1, "d")
-        line(g, hx + 2, hy - 3, hx + 2, hy - 1, "d")
+        # Deep cranium fissures (Saibaman signature)
+        line(g, hx, hy - 6, hx, hy - 1, "d")
+        line(g, hx - 2, hy - 4, hx - 2, hy - 1, "d")
+        line(g, hx + 2, hy - 4, hx + 2, hy - 1, "d")
         # Sunken menacing red eyes
         put(g, hx + 2, hy, "R")
         put(g, hx + 4, hy, "R")
@@ -939,37 +922,37 @@ def build_blaster_frames():
     for dy, lean, legL, legR, armB, armF, mode in poses:
         g = new_frame()
         if mode == "ko2":
-            capsule(g, 12, 53, 24, 53, 3.0, 2.6, "A", "L", "a")
-            capsule(g, 25, 52, 38, 52, 4.2, 4.0, "C", "M", "c")
-            ellipse(g, 43, 52, 4.5, 4.0, "S")
+            capsule(g, 12, 53, 24, 53, 3.2, 2.8, "A", "L", "a")
+            capsule(g, 25, 52, 38, 52, 4.4, 4.2, "C", "M", "c")
+            ellipse(g, 43, 52, 4.8, 4.2, "S")
             frames.append(g)
             continue
 
         cx = 30 + lean
-        capsule(g, cx - 3, 42 + dy, legL[0], legL[1], 3.0, 2.5, "A", "L", "a")
-        capsule(g, legL[0], legL[1], legL[2], legL[3], 2.5, 2.2, "A", "L", "a")
+        capsule(g, cx - 3, 42 + dy, legL[0], legL[1], 3.2, 2.7, "A", "L", "a")
+        capsule(g, legL[0], legL[1], legL[2], legL[3], 2.7, 2.4, "A", "L", "a")
         rect(g, legL[2] - 2, legL[3] - 2, 5, 3, "C")
-        capsule(g, cx + 2, 42 + dy, legR[0], legR[1], 3.0, 2.5, "A", "L", "a")
-        capsule(g, legR[0], legR[1], legR[2], legR[3], 2.5, 2.2, "A", "L", "a")
+        capsule(g, cx + 2, 42 + dy, legR[0], legR[1], 3.2, 2.7, "A", "L", "a")
+        capsule(g, legR[0], legR[1], legR[2], legR[3], 2.7, 2.4, "A", "L", "a")
         rect(g, legR[2] - 2, legR[3] - 2, 5, 3, "C")
 
         # Flowing sniper cape + dark armor + Ki cannon
         tri(g, cx - 5, 29 + dy, cx - 13, 47 + dy, cx - 2, 43 + dy, "c")
-        capsule(g, cx, 30 + dy, cx, 40 + dy, 5.5, 4.8, "A", "L", "a")
+        capsule(g, cx, 30 + dy, cx, 40 + dy, 5.8, 5.0, "A", "L", "a")
         rect(g, cx - 4, 31 + dy, 8, 5, "C")
         rect(g, cx - 5, 38 + dy, 10, 2, "Y")
-        capsule(g, cx - 5, 32 + dy, armB[0], armB[1], 2.0, 1.8, "A", "L", "a")
-        capsule(g, armB[0], armB[1], armB[2], armB[3], 1.8, 1.8, "S", None, "s")
-        capsule(g, cx + 5, 32 + dy, armF[0], armF[1], 2.2, 2.2, "C", "M", "c")
-        capsule(g, armF[0], armF[1], armF[2], armF[3], 2.8, 2.5, "C", "M", "c")
+        capsule(g, cx - 5, 32 + dy, armB[0], armB[1], 2.2, 2.0, "A", "L", "a")
+        capsule(g, armB[0], armB[1], armB[2], armB[3], 2.0, 2.0, "S", None, "s")
+        capsule(g, cx + 5, 32 + dy, armF[0], armF[1], 2.4, 2.4, "C", "M", "c")
+        capsule(g, armF[0], armF[1], armF[2], armF[3], 3.0, 2.7, "C", "M", "c")
         if mode == "windup":
-            ellipse(g, armF[2] + 2, armF[3], 2.5, 2.5, "Y")
+            ellipse(g, armF[2] + 2, armF[3], 2.6, 2.6, "Y")
         elif mode in ("attack", "special"):
-            ellipse(g, armF[2] + 2, armF[3], 3.2, 3.2, "R")
+            ellipse(g, armF[2] + 2, armF[3], 3.4, 3.4, "R")
             put(g, armF[2] + 2, armF[3], "Y")
 
         hx, hy = cx + 1, 21 + dy
-        ellipse(g, hx, hy + 1, 4.5, 4.6, "S")
+        ellipse(g, hx, hy + 1, 4.8, 4.8, "S")
         tri(g, hx - 6, hy - 2, hx - 9, hy - 9, hx + 4, hy - 3, "A")
         rect(g, hx - 4, hy - 4, 9, 3, "A")
         line(g, hx - 6, hy - 7, hx + 3, hy - 4, "L")
@@ -1006,13 +989,13 @@ def build_heavy_or_boss(kind):
         g = new_frame()
         if mode == "ko2":
             if kind == "boss4":
-                capsule(g, 11, 53, 24, 53, 3.2, 2.8, "W", "L", "w")
-                capsule(g, 25, 52, 39, 52, 4.5, 4.2, "P", "C", "p")
-                ellipse(g, 45, 52, 5, 4.2, "W")
+                capsule(g, 11, 53, 24, 53, 3.4, 3.0, "W", "L", "w")
+                capsule(g, 25, 52, 39, 52, 4.6, 4.3, "P", "C", "p")
+                ellipse(g, 45, 52, 5.2, 4.4, "W")
             else:
-                capsule(g, 10, 53, 24, 53, 3.8, 3.2, "A", None, "a")
-                capsule(g, 25, 52, 41, 52, 5.2, 4.8, "Y" if "Y" in pal else "W", None, "y" if "y" in pal else "w")
-                ellipse(g, 47, 52, 5, 4.5, "S" if "S" in pal else "W")
+                capsule(g, 10, 53, 24, 53, 4.0, 3.4, "A", None, "a")
+                capsule(g, 25, 52, 41, 52, 5.4, 5.0, "Y" if "Y" in pal else "W", None, "y" if "y" in pal else "w")
+                ellipse(g, 47, 52, 5.2, 4.6, "S" if "S" in pal else "W")
             frames.append(g)
             continue
 
@@ -1022,22 +1005,22 @@ def build_heavy_or_boss(kind):
         leg_sh = "w" if kind == "boss4" else "a"
         boot_c = "w" if kind == "boss4" else ("Y" if kind in ("brute", "boss2") else "W")
 
-        capsule(g, cx - 4, 40 + dy, legL[0], legL[1], 3.6, 3.0, leg_c, leg_hi, leg_sh)
-        capsule(g, legL[0], legL[1], legL[2], legL[3] - 2, 3.0, 2.5, leg_c, leg_hi, leg_sh)
+        capsule(g, cx - 4, 40 + dy, legL[0], legL[1], 3.8, 3.2, leg_c, leg_hi, leg_sh)
+        capsule(g, legL[0], legL[1], legL[2], legL[3] - 2, 3.2, 2.7, leg_c, leg_hi, leg_sh)
         rect(g, legL[2] - 3, legL[3] - 3, 7, 4, boot_c)
-        capsule(g, cx + 4, 40 + dy, legR[0], legR[1], 3.6, 3.0, leg_c, leg_hi, leg_sh)
-        capsule(g, legR[0], legR[1], legR[2], legR[3] - 2, 3.0, 2.5, leg_c, leg_hi, leg_sh)
+        capsule(g, cx + 4, 40 + dy, legR[0], legR[1], 3.8, 3.2, leg_c, leg_hi, leg_sh)
+        capsule(g, legR[0], legR[1], legR[2], legR[3] - 2, 3.2, 2.7, leg_c, leg_hi, leg_sh)
         rect(g, legR[2] - 3, legR[3] - 3, 7, 4, boot_c)
 
         # Emperor Frost Tail: long swaying tail
         if kind == "boss4":
             tail_sway = math.sin(len(frames) * 1.2) * 3
-            capsule(g, cx - 5, 38 + dy, cx - 15, 33 + dy + tail_sway, 2.4, 2.0, "W", "L", "w")
-            capsule(g, cx - 15, 33 + dy + tail_sway, cx - 21, 38 + dy + tail_sway * 1.5, 2.0, 1.4, "W", None, "w")
+            capsule(g, cx - 5, 38 + dy, cx - 15, 33 + dy + tail_sway, 2.5, 2.1, "W", "L", "w")
+            capsule(g, cx - 15, 33 + dy + tail_sway, cx - 21, 38 + dy + tail_sway * 1.5, 2.1, 1.5, "W", None, "w")
 
         if kind == "boss4":
-            capsule(g, cx, 26 + dy, cx, 38 + dy, 6.2, 5.0, "W", "L", "w")
-            ellipse(g, cx + 1, 30 + dy, 3.5, 3.0, "P")
+            capsule(g, cx, 26 + dy, cx, 38 + dy, 6.4, 5.2, "W", "L", "w")
+            ellipse(g, cx + 1, 30 + dy, 3.6, 3.2, "P")
             put(g, cx + 2, 29 + dy, "C")
             rect(g, cx - 6, 36 + dy, 12, 2, "w")
         else:
@@ -1046,8 +1029,8 @@ def build_heavy_or_boss(kind):
             plate_c = "Y" if "Y" in pal else "W"
             plate_hi = "G" if "G" in pal else "W"
             plate_sh = "y" if "y" in pal else "w"
-            capsule(g, cx, 27 + dy, cx, 39 + dy, 7.5, 6.0, armor_c, None, armor_sh)
-            capsule(g, cx, 28 + dy, cx, 36 + dy, 6.2, 5.2, plate_c, plate_hi, plate_sh)
+            capsule(g, cx, 27 + dy, cx, 39 + dy, 7.8, 6.2, armor_c, None, armor_sh)
+            capsule(g, cx, 28 + dy, cx, 36 + dy, 6.4, 5.4, plate_c, plate_hi, plate_sh)
             tri(g, cx - 13, 24 + dy, cx - 4, 24 + dy, cx - 5, 30 + dy, plate_c)
             tri(g, cx + 4, 24 + dy, cx + 13, 24 + dy, cx + 5, 30 + dy, plate_c)
             line(g, cx - 12, 24 + dy, cx - 5, 24 + dy, plate_hi)
@@ -1057,16 +1040,16 @@ def build_heavy_or_boss(kind):
         arm_c = "W" if kind == "boss4" else "S"
         arm_hi = "L"
         arm_sh = "w" if kind == "boss4" else "s"
-        capsule(g, cx - 7, 27 + dy, armB[0], armB[1], 2.8, 2.3, arm_c, arm_hi, arm_sh)
-        capsule(g, armB[0], armB[1], armB[2], armB[3], 2.3, 2.2, arm_c, arm_hi, arm_sh)
-        capsule(g, cx + 7, 27 + dy, armF[0], armF[1], 3.0, 2.5, arm_c, arm_hi, arm_sh)
-        capsule(g, armF[0], armF[1], armF[2], armF[3], 2.5, 2.4, arm_c, arm_hi, arm_sh)
+        capsule(g, cx - 7, 27 + dy, armB[0], armB[1], 3.0, 2.5, arm_c, arm_hi, arm_sh)
+        capsule(g, armB[0], armB[1], armB[2], armB[3], 2.5, 2.3, arm_c, arm_hi, arm_sh)
+        capsule(g, cx + 7, 27 + dy, armF[0], armF[1], 3.2, 2.7, arm_c, arm_hi, arm_sh)
+        capsule(g, armF[0], armF[1], armF[2], armF[3], 2.7, 2.5, arm_c, arm_hi, arm_sh)
         fist_c = "P" if kind == "boss4" else ("R" if mode == "special" else arm_c)
-        ellipse(g, armF[2], armF[3], 2.8, 2.8, fist_c)
+        ellipse(g, armF[2], armF[3], 3.0, 3.0, fist_c)
 
         hx, hy = cx + 1, 18 + dy
         skin_c = "W" if kind == "boss4" else "S"
-        ellipse(g, hx, hy + 1, 5.2, 5.2, skin_c)
+        ellipse(g, hx, hy + 1, 5.4, 5.4, skin_c)
         if kind != "boss4":
             rect(g, hx - 4, hy + 2, 2, 3, "s")
             put(g, hx + 3, hy + 1, "L")
@@ -1095,7 +1078,7 @@ def build_heavy_or_boss(kind):
             line(g, hx - 3, hy - 3, hx + 2, hy - 3, "s")
         elif kind == "boss4":
             # Glossy purple dome (Frieza Final Form)
-            ellipse(g, hx, hy - 3, 4.6, 2.8, "P")
+            ellipse(g, hx, hy - 3, 4.8, 3.0, "P")
             put(g, hx - 1, hy - 4, "C")
             put(g, hx + 3, hy, "R")
             put(g, hx + 4, hy, "R")
@@ -1190,10 +1173,8 @@ def build_world_props():
     # 2: Animated Bird Frames
     im = Image.new("RGBA", (cell, cell), CLEAR)
     d = ImageDraw.Draw(im)
-    # Wings up at (32, 16)
     d.line([(24, 12), (28, 10), (32, 16), (36, 10), (40, 12)], fill=(48, 34, 46, 255), width=2)
     d.point((32, 17), fill=(92, 62, 68, 255))
-    # Wings down at (32, 48)
     d.line([(24, 50), (28, 48), (32, 46), (36, 48), (40, 50)], fill=(48, 34, 46, 255), width=2)
     d.point((32, 45), fill=(92, 62, 68, 255))
     sheet.paste(im, (cell * 2, 0))
@@ -1228,7 +1209,7 @@ def build_world_props():
     d.line([(30, 38), (36, 49), (33, 59)], fill=OUTLINE, width=1)
     sheet.paste(im, (cell * 4, 0))
 
-    # 5 & 6: Destructible Cracked Boulder (5=intact, 6=damaged)
+    # 5 & 6: Destructible Cracked Boulder
     for idx, damaged in [(5, False), (6, True)]:
         im = Image.new("RGBA", (cell, cell), CLEAR)
         d = ImageDraw.Draw(im)
@@ -1256,8 +1237,7 @@ def build_world_props():
 
 
 # ---------------------------------------------------------------------------
-# REDESIGNED ROCKY WASTELAND BACKGROUNDS (Organic Dragon Ball canyon spires,
-# natural mesas, layered strata, dithered sky & detailed ground)
+# REDESIGNED ROCKY WASTELAND BACKGROUNDS
 # ---------------------------------------------------------------------------
 BAYER4 = [
     [0, 8, 2, 10],
@@ -1287,7 +1267,6 @@ def draw_dithered_sky(img, stops):
 
 
 def draw_organic_spire(img, cx, base_y, base_w, height, pal, seed):
-    """Draw an irregular, tapered craggy rock spire/butte with natural ledges."""
     px = img.load()
     W, H = img.size
     lit, mid, sh, dark, rim = pal
@@ -1319,7 +1298,6 @@ def draw_organic_spire(img, cx, base_y, base_w, height, pal, seed):
                 col = dark if rel > 0.86 else sh
             else:
                 col = mid
-            # Natural rock fissure cracks
             hsh = ((x * 11 + seed * 17) ^ (y // 9)) & 31
             if hsh == 0 and 0.14 < p < 0.9 and 0.18 < rel < 0.82:
                 col = dark
@@ -1329,7 +1307,7 @@ def draw_organic_spire(img, cx, base_y, base_w, height, pal, seed):
 def make_stage1_rocky_wasteland():
     W, H = 960, 270
 
-    # 1. SKY LAYER: Warm Dragon Ball sunset with luminous sun
+    # 1. SKY LAYER: Radiant sunset with glowing sun
     sky = Image.new("RGBA", (W, H), CLEAR)
     draw_dithered_sky(sky, [
         (0, (48, 86, 162)),
@@ -1344,7 +1322,7 @@ def make_stage1_rocky_wasteland():
     sd.ellipse([720, 42, 766, 88], fill=(255, 232, 152, 255))
     sd.ellipse([728, 50, 758, 80], fill=(255, 248, 208, 255))
 
-    # 2. FAR LAYER: Layered distant mountains with atmospheric haze
+    # 2. FAR LAYER: Layered distant mountains
     far = Image.new("RGBA", (W, H), CLEAR)
     fd = ImageDraw.Draw(far)
     pts1 = [(0, 226)]
@@ -1369,7 +1347,7 @@ def make_stage1_rocky_wasteland():
     fd.polygon(pts2, fill=(122, 68, 56, 255))
     fd.rectangle([0, 198, W, 228], fill=(184, 118, 84, 90))
 
-    # 3. MIDGROUND LAYER: Weathered spires, arches, canyon foothills
+    # 3. MIDGROUND LAYER: Spire pillars and natural arch
     mid = Image.new("RGBA", (W, H), CLEAR)
     spire_pal = (
         (214, 128, 74, 255),
@@ -1394,7 +1372,7 @@ def make_stage1_rocky_wasteland():
     md.arc([582, 152, 668, 232], 182, 358, fill=(166, 88, 50, 255), width=13)
     md.arc([582, 152, 668, 232], 195, 340, fill=(214, 128, 74, 255), width=4)
 
-    # Canyon foothills
+    # Foothills
     hill_pts = [(0, 230)]
     for hx in range(0, W + 20, 20):
         idx = (hx % W) // 20

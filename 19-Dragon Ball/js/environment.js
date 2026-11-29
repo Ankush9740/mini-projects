@@ -339,8 +339,8 @@
           const y1 = Math.round(seg.y1);
           const y2 = Math.round(seg.y2);
 
-          // Main earth fill polygon
-          ctx.fillStyle = "#8e4c24";
+          // Multi-layered 16-bit sedimentary rock strata
+          ctx.fillStyle = "#8a4822";
           ctx.beginPath();
           ctx.moveTo(sx1, y1);
           ctx.lineTo(sx2, y2);
@@ -349,46 +349,76 @@
           ctx.closePath();
           ctx.fill();
 
-          // Deeper lower soil band
-          ctx.fillStyle = "#6e381a";
+          // Sedimentary stratum band 1 (warm clay)
+          ctx.fillStyle = "#a85a2c";
           ctx.beginPath();
-          ctx.moveTo(sx1, y1 + 18);
-          ctx.lineTo(sx2, y2 + 18);
+          ctx.moveTo(sx1, y1 + 6);
+          ctx.lineTo(sx2, y2 + 6);
+          ctx.lineTo(sx2, y2 + 14);
+          ctx.lineTo(sx1, y1 + 14);
+          ctx.closePath();
+          ctx.fill();
+
+          // Sedimentary stratum band 2 (deeper bedrock)
+          ctx.fillStyle = "#683416";
+          ctx.beginPath();
+          ctx.moveTo(sx1, y1 + 20);
+          ctx.lineTo(sx2, y2 + 20);
           ctx.lineTo(sx2, VIEW_H);
           ctx.lineTo(sx1, VIEW_H);
           ctx.closePath();
           ctx.fill();
 
-          // Upper dirt lip
-          ctx.fillStyle = "#c8783e";
+          // Base subterranean shadow
+          ctx.fillStyle = "#3e1e0c";
           ctx.beginPath();
-          ctx.moveTo(sx1, y1);
-          ctx.lineTo(sx2, y2);
-          ctx.lineTo(sx2, y2 + 8);
-          ctx.lineTo(sx1, y1 + 8);
+          ctx.moveTo(sx1, y1 + 38);
+          ctx.lineTo(sx2, y2 + 38);
+          ctx.lineTo(sx2, VIEW_H);
+          ctx.lineTo(sx1, VIEW_H);
           ctx.closePath();
           ctx.fill();
 
-          // Sunlit top rim line
-          ctx.strokeStyle = "#f2b66c";
+          // Upper sunlit rim line
+          ctx.strokeStyle = "#f6be74";
           ctx.lineWidth = 2;
           ctx.beginPath();
           ctx.moveTo(sx1, y1 + 1);
           ctx.lineTo(sx2, y2 + 1);
           ctx.stroke();
 
-          // Natural pebble & crack details along visible segment
-          const step = 36;
+          // Secondary golden gravel lip
+          ctx.strokeStyle = "#d47a3a";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(sx1, y1 + 3);
+          ctx.lineTo(sx2, y2 + 3);
+          ctx.stroke();
+
+          // Natural stone pavers, fissure cracks & desert scrub along terrain
+          const step = 28;
           const startWorld = Math.ceil(seg.x1 / step) * step;
-          for (let wx = startWorld; wx < seg.x2 - 8; wx += step) {
+          for (let wx = startWorld; wx < seg.x2 - 6; wx += step) {
             const screenX = Math.round(wx - camX);
             if (screenX < -20 || screenX > VIEW_W + 20) continue;
             const gy = Math.round(this.getTerrainY(wx));
-            ctx.fillStyle = "#562a14";
-            ctx.fillRect(screenX + 4, gy + 12 + (wx % 7), 7, 2);
-            ctx.fillRect(screenX + 10, gy + 14 + (wx % 7), 4, 2);
-            ctx.fillStyle = "#e09a56";
-            ctx.fillRect(screenX + 18, gy + 5, 3, 2);
+            // Embedded flat rocks with highlights
+            ctx.fillStyle = "#2e1408";
+            ctx.fillRect(screenX + 2, gy + 8 + (wx % 9), 8, 3);
+            ctx.fillStyle = "#b46432";
+            ctx.fillRect(screenX + 3, gy + 8 + (wx % 9), 6, 1);
+            // Deep vertical fissure crack
+            ctx.fillStyle = "#1e0c06";
+            ctx.fillRect(screenX + 16, gy + 4, 1, 6);
+            ctx.fillRect(screenX + 17, gy + 7, 1, 8);
+            // Hardy desert grass tufts along top edge
+            if (wx % 3 === 0) {
+              ctx.fillStyle = "#688432";
+              ctx.fillRect(screenX + 8, gy - 2, 1, 3);
+              ctx.fillRect(screenX + 10, gy - 3, 1, 4);
+              ctx.fillStyle = "#9cb852";
+              ctx.fillRect(screenX + 10, gy - 4, 1, 1);
+            }
           }
         }
       }

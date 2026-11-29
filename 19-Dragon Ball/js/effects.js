@@ -7,12 +7,16 @@
       this.sparks = [];
       this.popups = [];
       this.pickups = [];
+      this.afterimages = [];
+      this.lightning = [];
+      this.shockwaves = [];
+      this.hitStopTimer = 0;
       this.shakeTime = 0;
       this.shakeStrength = 0;
       this.shakeEnabled = true;
       this.flashAlpha = 0;
       this.flashColor = "#ffffff";
-      this.maxParticles = 90;
+      this.maxParticles = 110;
     }
 
     reset() {
@@ -20,9 +24,17 @@
       this.sparks.length = 0;
       this.popups.length = 0;
       this.pickups.length = 0;
+      this.afterimages.length = 0;
+      this.lightning.length = 0;
+      this.shockwaves.length = 0;
+      this.hitStopTimer = 0;
       this.shakeTime = 0;
       this.shakeStrength = 0;
       this.flashAlpha = 0;
+    }
+
+    addHitStop(duration = 0.05) {
+      this.hitStopTimer = Math.max(this.hitStopTimer, duration);
     }
 
     addShake(strength, duration) {
@@ -77,6 +89,68 @@
       }
     }
 
+    spawnSkidDust(x, y, dir = 1) {
+      for (let i = 0; i < 6; i++) {
+        if (this.particles.length >= this.maxParticles) this.particles.shift();
+        this.particles.push({
+          x: x + (Math.random() - 0.5) * 8,
+          y: y - 2,
+          vx: dir * (30 + Math.random() * 45),
+          vy: -10 - Math.random() * 20,
+          size: Math.random() < 0.5 ? 2 : 3,
+          color: Math.random() < 0.5 ? "#c8b090" : "#e8d8c0",
+          life: 0.24 + Math.random() * 0.12,
+          maxLife: 0.36,
+          gravity: 40,
+        });
+      }
+    }
+
+    spawnShockwave(x, y, maxR = 24, color = "#ffffff") {
+      if (this.shockwaves.length > 12) this.shockwaves.shift();
+      this.shockwaves.push({
+        x,
+        y,
+        r: 4,
+        maxR,
+        color,
+        life: 0.2,
+        maxLife: 0.2,
+      });
+    }
+
+    spawnAfterimage(x, y, sheet, frame, facing, isSSJ = false) {
+      if (this.afterimages.length > 16) this.afterimages.shift();
+      this.afterimages.push({
+        x,
+        y,
+        sheet,
+        frame,
+        facing,
+        isSSJ,
+        life: 0.22,
+        maxLife: 0.22,
+      });
+    }
+
+    spawnLightning(x, y) {
+      if (this.lightning.length > 12) this.lightning.shift();
+      const pts = [];
+      let cx = x + (Math.random() - 0.5) * 20;
+      let cy = y - 36 + (Math.random() - 0.5) * 16;
+      pts.push({ x: cx, y: cy });
+      for (let i = 0; i < 3; i++) {
+        cx += (Math.random() - 0.5) * 14;
+        cy += 8 + Math.random() * 8;
+        pts.push({ x: cx, y: cy });
+      }
+      this.lightning.push({
+        pts,
+        color: Math.random() < 0.5 ? "#8cf4ff" : "#ffffff",
+        life: 0.08,
+      });
+    }
+
     spawnPopup(x, y, text, color = "#ffd440") {
       if (this.popups.length > 18) this.popups.shift();
       this.popups.push({ x, y, text, color, vy: -32, life: 0.65, maxLife: 0.65 });
@@ -88,13 +162,17 @@
         y: y - 10,
         vy: -110,
         vx: (Math.random() - 0.5) * 45,
-        kind, // "ki" | "hp"
+        kind,
         life: 12,
         bob: Math.random() * Math.PI * 2,
       });
     }
 
     update(dt, groundY) {
+      if (this.hitStopTimer > 0) {
+        this.hitStopTimer = Math.max(0, this.hitStopTimer - dt);
+      }
+
       if (this.shakeTime > 0) {
         this.shakeTime = Math.max(0, this.shakeTime - dt);
         if (this.shakeTime === 0) this.shakeStrength = 0;
@@ -103,6 +181,33 @@
         this.flashAlpha = Math.max(0, this.flashAlpha - dt * 1.8);
       }
 
+      // Afterimages fade
+      for (let i = this.afterimages.length - 1; i >= 0; i--) {
+        const ai = this.afterimages[i];
+        ai.life -= dt;
+        if (ai.life <= 0) this.afterimages.splice(i, 1);
+      }
+
+      // Lightning arcs fade
+      for (let i = this.lightning.length - 1; i >= 0; i--) {
+        const lt = this.lightning[i];
+        lt.life -= dt;
+        if (lt.life <= 0) this.lightning.splice(i, 1);
+      }
+
+      // Shockwaves expand
+      for (let i = this.shockwaves.length - 1; i >= 0; i--) {
+        const sw = this.shockwaves[i];
+        sw.life -= dt;
+        if (sw.life <= 0) {
+          this.shockwaves.splice(i, 1);
+          continue;
+        }
+        const prog = 1 - sw.life / sw.maxLife;
+        sw.r = 4 + prog * (sw.maxR - 4);
+      }
+
+      // Particles
       for (let i = this.particles.length - 1; i >= 0; i--) {
         const p = this.particles[i];
         p.life -= dt;
@@ -175,13 +280,45 @@
       const cell = gold ? 6 : 5;
       const bob = Math.sin(time * 24) * 2;
       ctx.save();
-      ctx.globalAlpha = 0.72 + Math.sin(time * 30) * 0.15;
-      ctx.drawImage(sheet, cell * 32, 0, 32, 32, Math.round(x - 22), Math.round(y - 46 + bob), 44, 48);
+      ctx.globalAlpha = 0.76 + Math.sin(time * 30) * 0.15;
+      ctx.drawImage(sheet, cell * 32, 0, 32, 32, Math.round(x - 24), Math.round(y - 50 + bob), 48, 52);
+      // Secondary outer pulse
+      ctx.globalAlpha = 0.32 + Math.cos(time * 18) * 0.12;
+      ctx.drawImage(sheet, cell * 32, 0, 32, 32, Math.round(x - 27), Math.round(y - 54 + bob), 54, 58);
       ctx.restore();
     }
 
     render(ctx, camX, assets) {
       const sheet = assets.effects;
+
+      // Afterimages (Zanzoken ghost trails)
+      for (const ai of this.afterimages) {
+        if (!ai.sheet) continue;
+        const alpha = (ai.life / ai.maxLife) * 0.45;
+        const sx = Math.round(ai.x - camX);
+        const sy = Math.round(ai.y);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(sx, sy);
+        ctx.scale(ai.facing, 1);
+        ctx.drawImage(ai.sheet, ai.frame * 64, 0, 64, 64, -32, -56, 64, 64);
+        ctx.restore();
+      }
+
+      // Ground shockwaves
+      for (const sw of this.shockwaves) {
+        const sx = Math.round(sw.x - camX);
+        const sy = Math.round(sw.y);
+        const alpha = sw.life / sw.maxLife;
+        ctx.save();
+        ctx.globalAlpha = alpha * 0.7;
+        ctx.strokeStyle = sw.color;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(sx, sy, Math.round(sw.r), Math.round(sw.r * 0.35), 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
 
       // Pickups
       for (const orb of this.pickups) {
@@ -202,6 +339,22 @@
           const sz = Math.round(28 * sp.scale);
           ctx.drawImage(sheet, sp.frame * 32, 0, 32, 32, sx - sz / 2, sy - sz / 2, sz, sz);
         }
+      }
+
+      // Lightning arcs
+      for (const lt of this.lightning) {
+        ctx.save();
+        ctx.strokeStyle = lt.color;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let i = 0; i < lt.pts.length; i++) {
+          const px = Math.round(lt.pts[i].x - camX);
+          const py = Math.round(lt.pts[i].y);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.restore();
       }
 
       // Pixel particles

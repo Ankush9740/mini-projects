@@ -210,6 +210,8 @@
         this.vx = (kbVx >= 0 ? 1 : -1) * 95;
         this.vy = -130;
         this.grounded = false;
+        DB.Effects.addHitStop(this.isBoss ? 0.12 : 0.06);
+        DB.Effects.spawnShockwave(this.x, this.y - 12, this.isBoss ? 34 : 20, "#ffd440");
         DB.Effects.spawnBurst(this.x, this.y - 22, this.isBoss ? "#ffd440" : "#ff9c50", this.isBoss ? 22 : 10, 120);
         if (this.isBoss) {
           DB.Effects.addShake(7, 0.45);
@@ -246,6 +248,11 @@
       if (this.hitFlash > 0) this.hitFlash = Math.max(0, this.hitFlash - dt);
       if (this.attackCooldown > 0) this.attackCooldown = Math.max(0, this.attackCooldown - dt);
       if (this.evadeCooldown > 0) this.evadeCooldown = Math.max(0, this.evadeCooldown - dt);
+
+      // Hit stop impact pause
+      if (DB.Effects && DB.Effects.hitStopTimer > 0) {
+        return;
+      }
 
       if (!this.alive) {
         this.koTimer -= dt;

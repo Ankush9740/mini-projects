@@ -186,6 +186,11 @@
       if (this.comboWindow > 0) this.comboWindow = Math.max(0, this.comboWindow - dt);
       if (this.landingTimer > 0) this.landingTimer = Math.max(0, this.landingTimer - dt);
 
+      // Hit stop pause effect: freeze physics update during impact pause
+      if (DB.Effects && DB.Effects.hitStopTimer > 0) {
+        return;
+      }
+
       if (!this.alive) {
         this._applyPhysics(dt, bounds);
         return;
@@ -195,6 +200,12 @@
       if (this.isSSJ) {
         this.ssjTimer -= dt;
         this.ki = Math.min(this.maxKi, this.ki + 5.5 * this.difficultyMods.kiGainMult * dt);
+        // Intermittent Super Saiyan bio-electricity arcs
+        this.lightningTimer = (this.lightningTimer || 0) + dt;
+        if (this.lightningTimer >= 0.28) {
+          this.lightningTimer = 0;
+          DB.Effects.spawnLightning(this.x, this.y);
+        }
         if (this.ssjTimer <= 0) {
           this.ssjTimer = 0;
           this.isSSJ = false;
@@ -245,10 +256,14 @@
                   isFinisher ? 1.2 : 0.9
                 );
                 if (isFinisher) {
-                  DB.Effects.addShake(3.0, 0.1);
+                  DB.Effects.addShake(3.5, 0.12);
+                  DB.Effects.addHitStop(0.07);
+                  DB.Effects.spawnShockwave(e.x, e.y - 18, 24, "#ffd440");
                   if (this.grounded) {
-                    DB.Effects.spawnBurst(this.x + this.facing * 18, this.y - 2, "#c87842", 4, 65);
+                    DB.Effects.spawnBurst(this.x + this.facing * 18, this.y - 2, "#c87842", 5, 75);
                   }
+                } else {
+                  DB.Effects.addHitStop(0.04);
                 }
                 landed = true;
               }
@@ -306,12 +321,27 @@
         return;
       }
 
+      // Dynamic turnaround skid dust
+      if (this.grounded && moveDir !== 0 && Math.sign(this.vx) !== 0 && Math.sign(this.vx) !== moveDir && Math.abs(this.vx) > 65) {
+        DB.Effects.spawnSkidDust(this.x, this.y, Math.sign(this.vx));
+      }
+
       // Horizontal movement with smooth acceleration
       const targetVx = moveDir * this.getMoveSpeed();
       const accel = this.grounded ? 14 : 9;
       this.vx += (targetVx - this.vx) * Math.min(1, accel * dt);
       if (Math.abs(this.vx) < 4 && moveDir === 0) this.vx = 0;
       if (moveDir !== 0) this.facing = moveDir;
+
+      // Zanzoken speed afterimages during fast dash
+      if (Math.abs(this.vx) > 130) {
+        this.afterimageTimer = (this.afterimageTimer || 0) + dt;
+        if (this.afterimageTimer >= (this.isSSJ ? 0.06 : 0.09)) {
+          this.afterimageTimer = 0;
+          const sheet = this.isSSJ ? DB.Assets.gokuSSJ : DB.Assets.gokuBase;
+          DB.Effects.spawnAfterimage(this.x, this.y, sheet, this._getFrameIndex(), this.facing, this.isSSJ);
+        }
+      }
 
       // Jump & Double Jump
       if (input.justPressed("jump") && this.jumpsLeft > 0) {
