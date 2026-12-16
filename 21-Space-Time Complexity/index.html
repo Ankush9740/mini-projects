@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Space &amp; Time Complexity — A Field Guide</title>
+<meta name="description" content="A visual field guide to algorithmic space and time complexity." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<div class="progress-rail" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+
+<header class="topbar">
+  <a class="brand" href="#top">
+    <span class="brand-mark">Ω</span>
+    <span class="brand-name">Complexity<span class="slash">/</span>Field Guide</span>
+  </a>
+  <nav class="topnav" aria-label="Sections">
+    <a href="#intro">01 <span>Primer</span></a>
+    <a href="#time">02 <span>Time</span></a>
+    <a href="#space">03 <span>Space</span></a>
+    <a href="#lab">04 <span>Lab</span></a>
+    <a href="#reference">05 <span>Reference</span></a>
+  </nav>
+  <div class="topbar-meta mono">VOL. 21 — 2026</div>
+</header>
+
+<main>
+  <section class="hero" id="top">
+    <div class="hero-grid" aria-hidden="true"></div>
+    <svg class="hero-curve" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <path class="hero-ghost" d="M-20 470 C 300 460, 470 420, 820 40" />
+      <path class="hero-ghost hero-ghost-2" d="M-20 490 C 360 488, 520 470, 820 300" />
+      <path class="hero-main" d="M-20 480 C 360 478, 560 450, 820 20" />
+    </svg>
+    <div class="hero-inner wrap">
+      <div class="hero-top mono">
+        <span>A VISUAL FIELD GUIDE</span>
+        <span>ALGORITHMIC EFFICIENCY / NO. 21</span>
+      </div>
+      <div class="hero-stage">
+        <h1 class="hero-title">
+          <span class="word"><span class="word-in">Time</span><span class="word-o mono">01</span></span>
+          <span class="word word-em"><span class="word-in">Space</span><span class="word-o mono">02</span></span>
+        </h1>
+        <div class="hero-aside">
+          <p class="hero-deck">Two currencies every algorithm spends. One measures <em>how long</em>, the other <em>how much room</em>. This is their field guide.</p>
+          <a class="scroll-cue mono" href="#intro">Scroll to begin <span class="cue-arrow">↓</span></a>
+        </div>
+      </div>
+    </div>
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>O(1) · O(log n) · O(n) · O(n log n) · O(n²) · O(2ⁿ) · O(n!)&nbsp;&nbsp;</span>
+        <span>O(1) · O(log n) · O(n) · O(n log n) · O(n²) · O(2ⁿ) · O(n!)&nbsp;&nbsp;</span>
+        <span>O(1) · O(log n) · O(n) · O(n log n) · O(n²) · O(2ⁿ) · O(n!)&nbsp;&nbsp;</span>
+        <span>O(1) · O(log n) · O(n) · O(n log n) · O(n²) · O(2ⁿ) · O(n!)&nbsp;&nbsp;</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section intro" id="intro">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="section-no mono">01 / Primer</span>
+        <h2 class="section-title">The language of <em>scale.</em></h2>
+      </div>
+      <div class="intro-grid">
+        <p class="lead reveal" style="--d:.1s">We rarely care how many milliseconds a program takes today. We care what happens when the input grows — a thousand rows, a million users, a billion pixels. <strong>Big O notation</strong> describes that shape of growth, stripping away constants and hardware to reveal the curve underneath.</p>
+        <div class="intro-pair">
+          <article class="intro-card reveal" style="--d:.2s">
+            <span class="intro-card-tag mono">AXIS 01</span>
+            <h3>Time</h3>
+            <p>The number of operations an algorithm performs as the input size <em>n</em> increases. We count steps, not seconds.</p>
+          </article>
+          <article class="intro-card reveal" style="--d:.3s">
+            <span class="intro-card-tag mono">AXIS 02</span>
+            <h3>Space</h3>
+            <p>The amount of working memory an algorithm needs as <em>n</em> increases — both the input it holds and the extra it creates.</p>
+          </article>
+        </div>
+      </div>
+      <div class="notation reveal" style="--d:.35s">
+        <div class="notation-eq">O(<span class="f-n">f(n)</span>)</div>
+        <div class="notation-note mono">
+          <span><b>O</b> — the upper bound</span>
+          <span><b>f(n)</b> — growth in terms of input</span>
+          <span><b>n</b> — size of the input</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section time" id="time">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="section-no mono">02 / Time</span>
+        <h2 class="section-title">Curves of <em>growth.</em></h2>
+        <p class="section-sub">Six shapes you will meet again and again. From a flat line to a wall — hover to read the curve.</p>
+      </div>
+      <div class="curve-grid" id="curveGrid"></div>
+    </div>
+  </section>
+
+  <section class="section space" id="space">
+    <div class="wrap space-layout">
+      <div class="space-copy">
+        <div class="section-head reveal">
+          <span class="section-no mono">03 / Space</span>
+          <h2 class="section-title">Room to <em>breathe.</em></h2>
+        </div>
+        <p class="lead reveal" style="--d:.1s">Space complexity tracks memory, not motion. An algorithm can be fast and still greedy — or slow and remarkably frugal. We usually measure <strong>auxiliary space</strong>: the extra memory it creates beyond the input itself.</p>
+        <div class="space-notes reveal" style="--d:.2s">
+          <div class="note-line"><span class="mono">01</span><p><strong>Constant space</strong> — a fixed number of variables, no matter the input.</p></div>
+          <div class="note-line"><span class="mono">02</span><p><strong>Linear space</strong> — a new array, copy, or structure that scales with <em>n</em>.</p></div>
+          <div class="note-line"><span class="mono">03</span><p><strong>Recursion</strong> — every call stack frame is space too. Depth counts.</p></div>
+        </div>
+      </div>
+      <div class="memory-panel reveal" style="--d:.25s">
+        <div class="mem-head mono">
+          <span>MEMORY VISUALIZER</span>
+          <span>n = <b id="memN">16</b></span>
+        </div>
+        <div class="mem-slider-row">
+          <span class="mono">SMALL</span>
+          <input type="range" id="memSlider" min="1" max="40" value="16" aria-label="Input size for memory visualizer" />
+          <span class="mono">LARGE</span>
+        </div>
+        <div class="mem-group">
+          <div class="mem-label mono"><span>O(1)</span><span>CONSTANT — 2 CELLS</span></div>
+          <div class="mem-cells mem-const" id="memConst"></div>
+        </div>
+        <div class="mem-group">
+          <div class="mem-label mono"><span>O(n)</span><span>LINEAR — GROWS WITH n</span></div>
+          <div class="mem-cells mem-linear" id="memLinear"></div>
+        </div>
+        <div class="mem-foot mono">Each square = one unit of allocated memory.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section lab" id="lab">
+    <div class="wrap">
+      <div class="section-head reveal dark">
+        <span class="section-no mono">04 / Lab</span>
+        <h2 class="section-title">Feel the <em>curve.</em></h2>
+        <p class="section-sub">Drag the input. Watch the cost of each approach change. Logarithmic scale keeps every curve on screen.</p>
+      </div>
+      <div class="console reveal" style="--d:.15s">
+        <div class="console-bar mono">
+          <span class="console-dots"><i></i><i></i><i></i></span>
+          <span>growth_sim — n = <b id="labN">100</b></span>
+          <span class="console-tag">LIVE</span>
+        </div>
+        <div class="console-slider">
+          <span class="mono">1</span>
+          <input type="range" id="labSlider" min="0" max="100" value="50" aria-label="Input size for growth simulator" />
+          <span class="mono">10,000</span>
+        </div>
+        <div class="bars" id="bars"></div>
+        <div class="console-foot mono">Operations shown are approximate counts · bar width uses log scale</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section reference" id="reference">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="section-no mono">05 / Reference</span>
+        <h2 class="section-title">The <em>cheat sheet.</em></h2>
+      </div>
+      <div class="table-wrap reveal" style="--d:.1s">
+        <table class="cheat">
+          <thead>
+            <tr><th class="mono">Notation</th><th class="mono">Name</th><th class="mono">Growth</th><th class="mono">Typical example</th></tr>
+          </thead>
+          <tbody id="cheatBody"></tbody>
+        </table>
+      </div>
+      <p class="ref-foot mono reveal" style="--d:.2s">Rule of thumb: constant and logarithmic scale beautifully. Linear is honest. Quadratic is where patience ends. Exponential and factorial are walls.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <span class="mono">Ω COMPLEXITY / FIELD GUIDE</span>
+    <span class="footer-serif">Know the shape before you write the code.</span>
+    <a class="mono" href="#top">BACK TO TOP ↑</a>
+  </div>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>
