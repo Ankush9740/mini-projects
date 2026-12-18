@@ -33,10 +33,19 @@
 <main>
   <section class="hero" id="top">
     <div class="hero-grid" aria-hidden="true"></div>
+    <div class="hero-scan" aria-hidden="true"></div>
     <svg class="hero-curve" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <path class="hero-ghost" d="M-20 470 C 300 460, 470 420, 820 40" />
+      <path class="hero-ghost hero-ghost-1" d="M-20 470 C 300 460, 470 420, 820 40" />
       <path class="hero-ghost hero-ghost-2" d="M-20 490 C 360 488, 520 470, 820 300" />
       <path class="hero-main" d="M-20 480 C 360 478, 560 450, 820 20" />
+      <circle class="hero-node-ring" cx="760" cy="142" r="5" />
+      <circle class="hero-node" cx="760" cy="142" r="3" />
+      <circle class="hero-runner-halo" r="8">
+        <animateMotion dur="7s" begin="1.1s" repeatCount="indefinite" path="M-20 480 C 360 478, 560 450, 820 20" />
+      </circle>
+      <circle class="hero-runner" r="3.5">
+        <animateMotion dur="7s" begin="1.1s" repeatCount="indefinite" path="M-20 480 C 360 478, 560 450, 820 20" />
+      </circle>
     </svg>
     <div class="hero-inner wrap">
       <div class="hero-top mono">
@@ -45,11 +54,11 @@
       </div>
       <div class="hero-stage">
         <h1 class="hero-title">
-          <span class="word"><span class="word-in">Time</span><span class="word-o mono">01</span></span>
-          <span class="word word-em"><span class="word-in">Space</span><span class="word-o mono">02</span></span>
+          <span class="word"><span class="word-ghost" aria-hidden="true">Time</span><span class="word-in">Time</span><span class="word-o mono">01</span></span>
+          <span class="word word-em"><span class="word-ghost" aria-hidden="true">Space</span><span class="word-in">Space</span><span class="word-o mono">02</span></span>
         </h1>
         <div class="hero-aside">
-          <p class="hero-deck">Two currencies every algorithm spends. One measures <em>how long</em>, the other <em>how much room</em>. This is their field guide.</p>
+          <p class="hero-deck">Two currencies every algorithm spends. One measures <em>how long</em>, the other <em>how much room</em>. This is their field guide.<span class="caret" aria-hidden="true"></span></p>
           <a class="scroll-cue mono" href="#intro">Scroll to begin <span class="cue-arrow">↓</span></a>
         </div>
       </div>

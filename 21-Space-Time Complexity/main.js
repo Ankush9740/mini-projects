@@ -123,3 +123,34 @@ const cheat = [
 document.getElementById("cheatBody").innerHTML = cheat.map(r => `
   <tr><td class="c-not">${r[0]}</td><td class="c-name">${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>
 `).join("");
+
+document.querySelectorAll(".word-in").forEach(el => {
+  const text = el.textContent;
+  el.textContent = "";
+  [...text].forEach((ch, i) => {
+    const span = document.createElement("span");
+    span.className = "ch";
+    span.style.setProperty("--i", i);
+    span.textContent = ch;
+    el.appendChild(span);
+  });
+});
+
+if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const hero = document.querySelector(".hero");
+  const curve = document.querySelector(".hero-curve");
+  const grid = document.querySelector(".hero-grid");
+  let tx = 0, ty = 0, cx = 0, cy = 0;
+  hero.addEventListener("mousemove", e => {
+    tx = (e.clientX / window.innerWidth - .5) * 2;
+    ty = (e.clientY / window.innerHeight - .5) * 2;
+  });
+  hero.addEventListener("mouseleave", () => { tx = 0; ty = 0; });
+  (function drift() {
+    cx += (tx - cx) * .05;
+    cy += (ty - cy) * .05;
+    curve.style.transform = `translate3d(${cx * 9}px,${cy * 7}px,0)`;
+    grid.style.transform = `translate3d(${cx * -5}px,${cy * -4}px,0)`;
+    requestAnimationFrame(drift);
+  })();
+}
