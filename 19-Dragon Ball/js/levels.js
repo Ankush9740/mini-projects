@@ -82,11 +82,18 @@
       ],
       obstacles: [
         { kind: "solid_rock", x: 375, y: 232, w: 38, h: 30, destructible: false },
+        { kind: "crystal", x: 500, y: 232, w: 22, h: 34, hp: 20, destructible: true, drop: "dragon", color: "#ffd248" },
         { kind: "destructible_rock", x: 655, y: 206, w: 32, h: 30, hp: 35, destructible: true, drop: "ki" },
         { kind: "fallen_log", x: 830, y: 206, w: 48, h: 18, destructible: false },
         { kind: "destructible_rock", x: 1320, y: 224, w: 32, h: 30, hp: 35, destructible: true, drop: "hp" },
         { kind: "solid_rock", x: 1565, y: 216, w: 38, h: 30, destructible: false },
-        { kind: "destructible_rock", x: 2030, y: 232, w: 32, h: 30, hp: 40, destructible: true, drop: "ki" },
+        { kind: "crystal", x: 1795, y: 232, w: 22, h: 34, hp: 22, destructible: true, drop: "ki", color: "#ffae36" },
+        { kind: "destructible_rock", x: 2030, y: 232, w: 32, h: 30, hp: 40, destructible: true, drop: "dragon" },
+      ],
+      geysers: [
+        { kind: "wind", x: 205, y: 232, w: 28, h: 16, boost: -410 },
+        { kind: "wind", x: 1125, y: 232, w: 28, h: 16, boost: -400 },
+        { kind: "wind", x: 1810, y: 232, w: 28, h: 16, boost: -410 },
       ],
       flora: [
         { kind: "tree", x: 55 },
@@ -106,9 +113,10 @@
       ],
       collectibles: [
         { x: 282, y: 170, kind: "ki" },
-        { x: 752, y: 142, kind: "ki" },
+        { x: 752, y: 142, kind: "dragon" },
         { x: 1473, y: 172, kind: "hp" },
         { x: 1890, y: 166, kind: "ki" },
+        { x: 2470, y: 166, kind: "dragon" },
       ],
       waves: [
         {
@@ -157,6 +165,41 @@
       skyKey: "stage2Sky",
       midKey: "stage2Mid",
       groundKey: "stage2Ground",
+      atmosphere: "snow",
+      platforms: [
+        { x: 260, y: 182, w: 78 },
+        { x: 640, y: 168, w: 84 },
+        { x: 1090, y: 178, w: 76 },
+        { x: 1510, y: 168, w: 84 },
+        { x: 1960, y: 176, w: 86 },
+      ],
+      obstacles: [
+        { kind: "crystal", x: 420, y: 232, w: 22, h: 34, hp: 24, destructible: true, drop: "ki", color: "#76d8ff" },
+        { kind: "destructible_rock", x: 860, y: 232, w: 32, h: 30, hp: 38, destructible: true, drop: "hp" },
+        { kind: "solid_rock", x: 1245, y: 232, w: 38, h: 30, destructible: false },
+        { kind: "crystal", x: 1660, y: 232, w: 22, h: 34, hp: 24, destructible: true, drop: "dragon", color: "#9ceaff" },
+        { kind: "destructible_rock", x: 2070, y: 232, w: 32, h: 30, hp: 40, destructible: true, drop: "hp" },
+      ],
+      geysers: [
+        { kind: "wind", x: 215, y: 232, w: 28, h: 16, boost: -420 },
+        { kind: "wind", x: 1045, y: 232, w: 28, h: 16, boost: -420 },
+        { kind: "wind", x: 1915, y: 232, w: 28, h: 16, boost: -420 },
+      ],
+      flora: [
+        { kind: "bush", x: 140 },
+        { kind: "grass", x: 350 },
+        { kind: "bush", x: 760 },
+        { kind: "grass", x: 1380 },
+        { kind: "bush", x: 1790 },
+        { kind: "grass", x: 2160 },
+      ],
+      collectibles: [
+        { x: 299, y: 168, kind: "ki" },
+        { x: 682, y: 154, kind: "dragon" },
+        { x: 1128, y: 164, kind: "hp" },
+        { x: 1552, y: 154, kind: "ki" },
+        { x: 2003, y: 162, kind: "dragon" },
+      ],
       waves: [
         {
           triggerX: 180,
@@ -206,6 +249,41 @@
       skyKey: "stage3Sky",
       midKey: "stage3Mid",
       groundKey: "stage3Ground",
+      atmosphere: "spore",
+      platforms: [
+        { x: 270, y: 180, w: 82 },
+        { x: 710, y: 166, w: 86 },
+        { x: 1180, y: 176, w: 82 },
+        { x: 1620, y: 168, w: 84 },
+        { x: 2090, y: 174, w: 86 },
+      ],
+      obstacles: [
+        { kind: "crystal", x: 465, y: 232, w: 22, h: 34, hp: 22, destructible: true, drop: "dragon", color: "#4ef6c8" },
+        { kind: "destructible_rock", x: 940, y: 232, w: 32, h: 30, hp: 38, destructible: true, drop: "hp" },
+        { kind: "crystal", x: 1390, y: 232, w: 22, h: 34, hp: 22, destructible: true, drop: "ki", color: "#5cffb2" },
+        { kind: "solid_rock", x: 1795, y: 232, w: 38, h: 30, destructible: false },
+        { kind: "crystal", x: 2210, y: 232, w: 22, h: 34, hp: 26, destructible: true, drop: "dragon", color: "#4ef6c8" },
+      ],
+      geysers: [
+        { kind: "wind", x: 225, y: 232, w: 28, h: 16, boost: -420 },
+        { kind: "wind", x: 665, y: 232, w: 28, h: 16, boost: -430 },
+        { kind: "wind", x: 1575, y: 232, w: 28, h: 16, boost: -430 },
+      ],
+      flora: [
+        { kind: "grass", x: 120 },
+        { kind: "grass", x: 560 },
+        { kind: "grass", x: 1080 },
+        { kind: "grass", x: 1510 },
+        { kind: "grass", x: 1960 },
+        { kind: "grass", x: 2320 },
+      ],
+      collectibles: [
+        { x: 311, y: 166, kind: "ki" },
+        { x: 753, y: 152, kind: "dragon" },
+        { x: 1221, y: 162, kind: "hp" },
+        { x: 1662, y: 154, kind: "ki" },
+        { x: 2133, y: 160, kind: "dragon" },
+      ],
       waves: [
         {
           triggerX: 180,
@@ -256,6 +334,33 @@
       skyKey: "stage4Sky",
       midKey: "stage4Mid",
       groundKey: "stage4Ground",
+      atmosphere: "ember",
+      platforms: [
+        { x: 280, y: 180, w: 80 },
+        { x: 740, y: 170, w: 84 },
+        { x: 1210, y: 178, w: 84 },
+        { x: 1690, y: 176, w: 86 },
+        { x: 1960, y: 176, w: 86 },
+      ],
+      obstacles: [
+        { kind: "crystal", x: 470, y: 232, w: 22, h: 34, hp: 25, destructible: true, drop: "dragon", color: "#ff7238" },
+        { kind: "destructible_rock", x: 960, y: 232, w: 32, h: 30, hp: 42, destructible: true, drop: "hp" },
+        { kind: "crystal", x: 1470, y: 232, w: 22, h: 34, hp: 25, destructible: true, drop: "hp", color: "#ff5a2c" },
+        { kind: "crystal", x: 1850, y: 232, w: 22, h: 34, hp: 25, destructible: true, drop: "dragon", color: "#ffae38" },
+      ],
+      geysers: [
+        { kind: "lava", x: 560, y: 232, w: 30, h: 12, cycle: 4.4, phase: 0.0 },
+        { kind: "lava", x: 1090, y: 232, w: 30, h: 12, cycle: 4.8, phase: 1.8 },
+        { kind: "lava", x: 1580, y: 232, w: 30, h: 12, cycle: 4.2, phase: 0.9 },
+        { kind: "lava", x: 1910, y: 232, w: 30, h: 12, cycle: 5.0, phase: 2.5 },
+      ],
+      collectibles: [
+        { x: 320, y: 166, kind: "ki" },
+        { x: 782, y: 156, kind: "dragon" },
+        { x: 1252, y: 164, kind: "hp" },
+        { x: 1733, y: 162, kind: "dragon" },
+        { x: 2003, y: 162, kind: "hp" },
+      ],
       waves: [
         {
           triggerX: 180,

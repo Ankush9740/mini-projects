@@ -499,9 +499,17 @@
       this.x += this.vx * dt;
       this.y += this.vy * dt;
 
+      const prevVx = this.vx;
       if (DB.Environment) {
-        DB.Environment.resolveHorizontal(this, prevX, this.cfg.bodySize === 64 ? 13 : 9);
-        DB.Environment.resolveVertical(this, prevY, this.cfg.bodySize === 64 ? 13 : 9, false);
+        const hw = this.cfg.bodySize === 64 ? 13 : 9;
+        DB.Environment.resolveHorizontal(this, prevX, hw);
+        // Knocking an enemy hard into a destructible boulder/crystal smashes it!
+        if ((this.state === "hit" || this.state === "ko") && Math.abs(prevVx) > 85 && this.vx === 0) {
+          const dir = prevVx >= 0 ? 1 : -1;
+          const impactBox = { x: this.x + dir * (hw - 2) - 4, y: this.y - 34, w: 12, h: 32 };
+          DB.Environment.hitObstaclesInBox(impactBox, 18, dir);
+        }
+        DB.Environment.resolveVertical(this, prevY, hw, false);
       } else if (this.y >= this.groundY) {
         this.y = this.groundY;
         this.vy = 0;

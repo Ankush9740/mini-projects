@@ -10,6 +10,7 @@
       this.afterimages = [];
       this.lightning = [];
       this.shockwaves = [];
+      this.scorchMarks = [];
       this.hitStopTimer = 0;
       this.shakeTime = 0;
       this.shakeStrength = 0;
@@ -27,6 +28,7 @@
       this.afterimages.length = 0;
       this.lightning.length = 0;
       this.shockwaves.length = 0;
+      this.scorchMarks.length = 0;
       this.hitStopTimer = 0;
       this.shakeTime = 0;
       this.shakeStrength = 0;
@@ -117,6 +119,18 @@
         life: 0.2,
         maxLife: 0.2,
       });
+      this.spawnScorch(x, y + 6, Math.round(maxR * 0.7));
+    }
+
+    spawnScorch(x, y, width = 18) {
+      if (this.scorchMarks.length > 16) this.scorchMarks.shift();
+      this.scorchMarks.push({
+        x,
+        y,
+        w: Math.max(8, Math.min(44, width)),
+        life: 8.0,
+        maxLife: 8.0,
+      });
     }
 
     spawnAfterimage(x, y, sheet, frame, facing, isSSJ = false) {
@@ -205,6 +219,12 @@
         }
         const prog = 1 - sw.life / sw.maxLife;
         sw.r = 4 + prog * (sw.maxR - 4);
+      }
+
+      // Ground scorch marks slowly fade
+      for (let i = this.scorchMarks.length - 1; i >= 0; i--) {
+        this.scorchMarks[i].life -= dt;
+        if (this.scorchMarks[i].life <= 0) this.scorchMarks.splice(i, 1);
       }
 
       // Particles
@@ -320,12 +340,48 @@
         ctx.restore();
       }
 
-      // Pickups
+      // Ground scorch / impact cracks
+      for (const sc of this.scorchMarks) {
+        const sx = Math.round(sc.x - camX);
+        const sy = Math.round(sc.y);
+        const alpha = Math.min(0.45, (sc.life / sc.maxLife) * 0.6);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = "#180e0a";
+        ctx.fillRect(sx - Math.round(sc.w / 2), sy - 1, sc.w, 3);
+        ctx.fillRect(sx - Math.round(sc.w / 3), sy - 2, Math.round((sc.w * 2) / 3), 5);
+        ctx.restore();
+      }
+
+      // Pickups (Ki, Senzu HP, and rare 4-Star Dragon Orb!)
       for (const orb of this.pickups) {
         if (orb.life < 2 && Math.floor(orb.life * 10) % 2 === 0) continue;
         const sx = Math.round(orb.x - camX);
         const sy = Math.round(orb.y + Math.sin(orb.bob) * 2);
-        if (sheet) {
+        if (orb.kind === "dragon") {
+          ctx.save();
+          // Golden aura pulse
+          ctx.fillStyle = "rgba(255, 224, 72, 0.35)";
+          ctx.beginPath();
+          ctx.arc(sx, sy, 10 + Math.sin(orb.bob * 1.5) * 1.5, 0, Math.PI * 2);
+          ctx.fill();
+          // Crisp Dragon Ball sphere
+          ctx.fillStyle = "#180e14";
+          ctx.fillRect(sx - 6, sy - 6, 12, 12);
+          ctx.fillStyle = "#f28e10";
+          ctx.fillRect(sx - 5, sy - 5, 10, 10);
+          ctx.fillStyle = "#ffca2c";
+          ctx.fillRect(sx - 4, sy - 4, 8, 8);
+          ctx.fillStyle = "#fff8b8";
+          ctx.fillRect(sx - 3, sy - 3, 2, 2);
+          // 4 tiny crimson stars
+          ctx.fillStyle = "#d82020";
+          ctx.fillRect(sx - 2, sy - 1, 2, 2);
+          ctx.fillRect(sx + 1, sy - 2, 2, 2);
+          ctx.fillRect(sx - 1, sy + 2, 2, 2);
+          ctx.fillRect(sx + 2, sy + 1, 2, 2);
+          ctx.restore();
+        } else if (sheet) {
           const cell = orb.kind === "hp" ? 8 : 7;
           ctx.drawImage(sheet, cell * 32, 0, 32, 32, sx - 12, sy - 12, 24, 24);
         }

@@ -349,6 +349,31 @@ const emperorFrost = new DB.Enemy('boss4', 400, 232);
 assert(emperorFrost.name === 'EMPEROR FROST', 'Boss 4 Emperor Frost created');
 assert(emperorFrost.isBoss === true, 'Emperor Frost is a boss');
 
+// 5. Test Interactive Battlefields & Custom Keybindings
+console.log('\n--- 5. Testing Interactive Battlefields & Keybindings ---');
+for (const lvl of DB.Levels) {
+  assert(Array.isArray(lvl.platforms) && lvl.platforms.length >= 4, `Stage ${lvl.id} has interactive platforms`);
+  assert(Array.isArray(lvl.obstacles) && lvl.obstacles.some(o => o.kind === 'crystal'), `Stage ${lvl.id} has destructible energy crystals`);
+  assert(Array.isArray(lvl.geysers) && lvl.geysers.length >= 2, `Stage ${lvl.id} has interactive wind/lava geysers`);
+  assert(Array.isArray(lvl.collectibles) && lvl.collectibles.some(c => c.kind === 'dragon'), `Stage ${lvl.id} has rare 4-Star Dragon Orbs`);
+}
+
+// Test wind updraft launches Goku upward
+DB.Environment.loadLevel(DB.Levels[0]);
+const windGeyser = DB.Environment.geysers.find(g => g.kind === 'wind');
+const launchPlayer = new DB.Player(windGeyser.x + 10, windGeyser.y);
+DB.Environment.applyGeysers(launchPlayer, []);
+assert(launchPlayer.vy < -300 && !launchPlayer.grounded, `Wind updraft launches Goku upward (vy = ${launchPlayer.vy})`);
+
+// Test custom keybinding remap & conflict swap
+const origKick = DB.Input.getBindings().kick;
+const swapRes = DB.Input.rebind('punch', 'KeyK');
+assert(DB.Input.getBindings().punch === 'KeyK', 'Punch rebound to KeyK');
+assert(swapRes.swappedWith === 'kick' && DB.Input.getBindings().kick === 'KeyJ', 'Conflicting key cleanly swapped with Kick');
+assert(DB.Input.formatCode('Space') === 'SPACE' && DB.Input.formatCode('ShiftLeft') === 'L-SHIFT', 'formatCode produces readable labels');
+DB.Input.resetBindings();
+assert(DB.Input.getBindings().kick === origKick && DB.Input.getBindings().punch === 'KeyJ', 'resetBindings restores defaults');
+
 // Test Results
 console.log('\n=======================================');
 if (failures.length === 0) {

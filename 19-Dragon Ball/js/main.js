@@ -32,6 +32,8 @@
       difficultyScreen: document.getElementById("difficulty-screen"),
       howtoScreen: document.getElementById("howto-screen"),
       settingsScreen: document.getElementById("settings-screen"),
+      controlsScreen: document.getElementById("controls-screen"),
+      controlsStatus: document.getElementById("controls-status"),
       pauseScreen: document.getElementById("pause-screen"),
       gameoverScreen: document.getElementById("gameover-screen"),
       victoryScreen: document.getElementById("victory-screen"),
@@ -52,6 +54,8 @@
       setDiff: document.getElementById("set-diff"),
       setShake: document.getElementById("set-shake"),
       setTouch: document.getElementById("set-touch"),
+      setTouchSize: document.getElementById("set-touch-size"),
+      setTouchLayout: document.getElementById("set-touch-layout"),
 
       touchControls: document.getElementById("touch-controls"),
     };
@@ -197,6 +201,124 @@
       const order = ["auto", "on", "off"];
       const next = order[(order.indexOf(DB.Game.settings.touch) + 1) % order.length];
       DB.Game.updateSetting("touch", next);
+    });
+
+    // ==================== CUSTOMIZE BUTTONS / KEYBINDINGS ====================
+    const ACTION_NAMES = {
+      left: "Move Left",
+      right: "Move Right",
+      jump: "Jump",
+      punch: "Punch",
+      kick: "Kick",
+      ki: "Ki Blast",
+      kame: "Kamehameha",
+      charge: "Charge Ki",
+      transform: "Super Saiyan",
+      pause: "Pause",
+    };
+
+    const bindButtons = document.querySelectorAll("#bind-grid .bind-btn");
+    const syncBindLabels = () => {
+      const binds = DB.Input.getBindings();
+      bindButtons.forEach((btn) => {
+        const act = btn.dataset.action;
+        btn.classList.remove("listening");
+        btn.textContent = DB.Input.formatCode(binds[act]);
+      });
+      document.querySelectorAll("[data-bind-label]").forEach((el) => {
+        const act = el.dataset.bindLabel;
+        if (binds[act]) el.textContent = DB.Input.formatCode(binds[act]);
+      });
+    };
+
+    syncBindLabels();
+
+    let prevBeforeControls = "settings";
+    const openControlsScreen = (from) => {
+      prevBeforeControls = from;
+      ui.settingsScreen.classList.add("hidden");
+      ui.howtoScreen.classList.add("hidden");
+      ui.controlsScreen.classList.remove("hidden");
+      if (ui.controlsStatus) {
+        ui.controlsStatus.textContent = "Click any action button below, then press the new key you want to assign.";
+        ui.controlsStatus.classList.remove("listening");
+      }
+      syncBindLabels();
+    };
+
+    document.getElementById("btn-open-controls").addEventListener("click", () => {
+      DB.Audio.play("menu");
+      openControlsScreen("settings");
+    });
+
+    document.getElementById("btn-howto-customize").addEventListener("click", () => {
+      DB.Audio.play("menu");
+      openControlsScreen("howto");
+    });
+
+    document.getElementById("btn-controls-back").addEventListener("click", () => {
+      DB.Input.cancelCapture();
+      DB.Audio.play("menu");
+      ui.controlsScreen.classList.add("hidden");
+      if (prevBeforeControls === "howto") ui.howtoScreen.classList.remove("hidden");
+      else ui.settingsScreen.classList.remove("hidden");
+      syncBindLabels();
+      DB.Game.syncUI();
+    });
+
+    document.getElementById("btn-controls-reset").addEventListener("click", () => {
+      DB.Input.cancelCapture();
+      DB.Audio.play("menu");
+      const defaults = DB.Input.resetBindings();
+      DB.Game.updateSetting("keyBindings", defaults);
+      DB.Game.updateSetting("touchSize", "normal");
+      DB.Game.updateSetting("touchLayout", "standard");
+      syncBindLabels();
+      if (ui.controlsStatus) {
+        ui.controlsStatus.textContent = "Controls reset to defaults!";
+        ui.controlsStatus.classList.remove("listening");
+      }
+    });
+
+    bindButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const action = btn.dataset.action;
+        DB.Audio.play("menu");
+        syncBindLabels();
+        btn.classList.add("listening");
+        btn.textContent = "PRESS KEY...";
+        if (ui.controlsStatus) {
+          ui.controlsStatus.textContent = `Listening for "${ACTION_NAMES[action] || action}"... press any key.`;
+          ui.controlsStatus.classList.add("listening");
+        }
+        DB.Input.startCapture((code) => {
+          const { swappedWith } = DB.Input.rebind(action, code);
+          DB.Game.updateSetting("keyBindings", DB.Input.getBindings());
+          DB.Audio.play("pickup");
+          syncBindLabels();
+          if (ui.controlsStatus) {
+            ui.controlsStatus.classList.remove("listening");
+            if (swappedWith) {
+              ui.controlsStatus.textContent = `Bound ${ACTION_NAMES[action]} to [${DB.Input.formatCode(code)}] (swapped with ${ACTION_NAMES[swappedWith]}).`;
+            } else {
+              ui.controlsStatus.textContent = `Bound ${ACTION_NAMES[action]} to [${DB.Input.formatCode(code)}]!`;
+            }
+          }
+        });
+      });
+    });
+
+    ui.setTouchSize.addEventListener("click", () => {
+      DB.Audio.play("menu");
+      const order = ["compact", "normal", "large"];
+      const next = order[(order.indexOf(DB.Game.settings.touchSize || "normal") + 1) % order.length];
+      DB.Game.updateSetting("touchSize", next);
+    });
+
+    ui.setTouchLayout.addEventListener("click", () => {
+      DB.Audio.play("menu");
+      const next = DB.Game.settings.touchLayout === "lefty" ? "standard" : "lefty";
+      DB.Game.updateSetting("touchLayout", next);
     });
 
     // Pause / Game Over / Victory Actions

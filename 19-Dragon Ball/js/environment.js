@@ -10,7 +10,9 @@
       this.terrain = [];
       this.platforms = [];
       this.obstacles = [];
+      this.geysers = [];
       this.flora = [];
+      this.atmosphere = "dust";
       this.clouds = [];
       this.birds = [];
       this.windMotes = [];
@@ -72,6 +74,14 @@
         hitFlash: 0,
         shakeTimer: 0,
       }));
+      this.geysers = (lvl.geysers || []).map((gz) => ({
+        ...gz,
+        timer: gz.phase || 0,
+        erupting: false,
+        warning: false,
+        cooldown: 0,
+      }));
+      this.atmosphere = lvl.atmosphere || "dust";
       this.flora = (lvl.flora || []).map((f) => ({ ...f }));
     }
 
@@ -116,6 +126,52 @@
       for (const o of this.obstacles) {
         if (o.hitFlash > 0) o.hitFlash = Math.max(0, o.hitFlash - dt);
         if (o.shakeTimer > 0) o.shakeTimer = Math.max(0, o.shakeTimer - dt);
+      }
+
+      // Interactive Geysers / Updraft Wind Vents
+      for (const gz of this.geysers) {
+        if (gz.cooldown > 0) gz.cooldown = Math.max(0, gz.cooldown - dt);
+        if (gz.kind === "lava") {
+          const cycle = gz.cycle || 4.4;
+          gz.timer = (gz.timer + dt) % cycle;
+          gz.warning = gz.timer >= cycle - 1.7 && gz.timer < cycle - 0.9;
+          gz.erupting = gz.timer >= cycle - 0.9;
+        }
+      }
+    }
+
+    applyGeysers(player, enemies) {
+      for (const gz of this.geysers) {
+        if (gz.kind === "wind") {
+          // Updraft rockets Goku high onto cliff platforms!
+          if (
+            player.alive &&
+            gz.cooldown <= 0 &&
+            player.x >= gz.x - 4 &&
+            player.x <= gz.x + gz.w + 4 &&
+            Math.abs(player.y - gz.y) <= 18
+          ) {
+            player.vy = gz.boost || -410;
+            player.grounded = false;
+            player.jumpsLeft = 2;
+            gz.cooldown = 0.55;
+            DB.Effects.spawnShockwave(gz.x + gz.w / 2, gz.y - 4, 20, "#e8f8ff");
+            DB.Effects.spawnDust(gz.x + gz.w / 2, gz.y, 0);
+            DB.Audio.play("jump");
+          }
+        } else if (gz.kind === "lava" && gz.erupting) {
+          const colBox = { x: gz.x + 2, y: gz.y - 78, w: gz.w - 4, h: 78 };
+          if (player.alive && DB.Combat.aabb(player.getHurtbox(), colBox)) {
+            player.takeDamage(12, player.x < gz.x + gz.w / 2 ? -130 : 130);
+          }
+          for (const e of enemies) {
+            if (!e.alive || e.hitFlash > 0) continue;
+            if (DB.Combat.aabb(e.getHurtbox(), colBox)) {
+              e.takeDamage(18, e.x < gz.x + gz.w / 2 ? -120 : 120, -180, player);
+              DB.Effects.spawnBurst(e.x, e.y - 18, "#ff8828", 6, 95);
+            }
+          }
+        }
       }
     }
 
@@ -272,10 +328,16 @@
 
           if (o.hp <= 0) {
             o.broken = true;
-            DB.Effects.addShake(4.0, 0.22);
-            DB.Effects.spawnBurst(cx, cy, "#d6844e", 14, 130);
-            DB.Effects.spawnBurst(cx, cy, "#7c4224", 8, 95);
-            DB.Effects.spawnPopup(cx, o.y - o.h - 8, "SMASH!", "#ffd440");
+            const isCrystal = o.kind === "crystal";
+            DB.Effects.addShake(isCrystal ? 5.0 : 4.0, 0.24);
+            DB.Effects.spawnShockwave(cx, o.y - 6, isCrystal ? 30 : 22, isCrystal ? (o.color || "#ffe060") : "#f2c284");
+            DB.Effects.spawnBurst(cx, cy, isCrystal ? (o.color || "#ffd440") : "#d6844e", isCrystal ? 18 : 14, 140);
+            DB.Effects.spawnBurst(cx, cy, isCrystal ? "#ffffff" : "#7c4224", 8, 95);
+            DB.Effects.spawnPopup(cx, o.y - o.h - 10, isCrystal ? "ENERGY!" : "SMASH!", isCrystal ? "#60f4ff" : "#ffd440");
+            if (isCrystal && DB.Game && DB.Game.player) {
+              DB.Game.player.ki = Math.min(DB.Game.player.maxKi, DB.Game.player.ki + 15);
+              DB.Game.player.gainSsjEnergy(12);
+            }
             if (o.drop) {
               DB.Effects.spawnPickup(cx, o.y - 6, o.drop);
             }
@@ -477,19 +539,88 @@
         }
       }
 
-      // 4. Render Obstacles (Solid Boulders, Fallen Logs, Destructible Cracked Boulders)
-      if (props) {
-        for (const o of this.obstacles) {
-          if (o.broken) continue;
-          const shakeX = o.shakeTimer > 0 ? Math.round((Math.random() - 0.5) * 4) : 0;
-          const sx = Math.round(o.x - camX) + shakeX;
-          if (sx + o.w < -40 || sx > VIEW_W + 40) continue;
-          const sy = Math.round(o.y);
+      // 4. Render Interactive Wind Updrafts & Lava Geysers
+      for (const gz of this.geysers) {
+        const sx = Math.round(gz.x - camX);
+        if (sx + gz.w < -20 || sx > VIEW_W + 20) continue;
+        const sy = Math.round(gz.y);
+        if (gz.kind === "wind") {
+          ctx.fillStyle = "rgba(220, 248, 255, 0.28)";
+          for (let i = 0; i < 4; i++) {
+            const offset = ((this.time * 65 + i * 16) % 52);
+            const wx = sx + 4 + ((i * 7) % (gz.w - 8));
+            ctx.fillRect(wx, sy - Math.round(offset) - 4, 2, 10);
+          }
+          ctx.fillStyle = "#88e2ff";
+          ctx.fillRect(sx, sy - 2, gz.w, 3);
+          ctx.fillStyle = "#e8f8ff";
+          ctx.fillRect(sx + 4, sy - 2, gz.w - 8, 1);
+        } else if (gz.kind === "lava") {
+          ctx.fillStyle = "#220e0a";
+          ctx.fillRect(sx - 2, sy - 3, gz.w + 4, 5);
+          ctx.fillStyle = gz.warning || gz.erupting ? "#ff7c24" : "#8e2c14";
+          ctx.fillRect(sx + 2, sy - 2, gz.w - 4, 3);
+          if (gz.warning) {
+            const pulse = Math.sin(this.time * 28) > 0;
+            ctx.fillStyle = pulse ? "#ffe064" : "#ff4c18";
+            ctx.fillRect(sx + 5, sy - 6 - (pulse ? 4 : 0), gz.w - 10, 4);
+          } else if (gz.erupting) {
+            ctx.fillStyle = "#ff4c18";
+            ctx.fillRect(sx + 2, sy - 78, gz.w - 4, 78);
+            ctx.fillStyle = "#ffa832";
+            ctx.fillRect(sx + 6, sy - 74, gz.w - 12, 74);
+            ctx.fillStyle = "#fff4a8";
+            ctx.fillRect(sx + 10, sy - 68, gz.w - 20, 68);
+          }
+        }
+      }
 
-          // Ground shadow
-          ctx.fillStyle = "rgba(18, 10, 12, 0.34)";
-          ctx.fillRect(sx - 2, sy - 2, o.w + 4, 4);
+      // 5. Render Obstacles (Solid Boulders, Fallen Logs, Destructible Boulders & Energy Crystals)
+      for (const o of this.obstacles) {
+        if (o.broken) continue;
+        const shakeX = o.shakeTimer > 0 ? Math.round((Math.random() - 0.5) * 4) : 0;
+        const sx = Math.round(o.x - camX) + shakeX;
+        if (sx + o.w < -40 || sx > VIEW_W + 40) continue;
+        const sy = Math.round(o.y);
 
+        // Ground shadow
+        ctx.fillStyle = "rgba(18, 10, 12, 0.34)";
+        ctx.fillRect(sx - 2, sy - 2, o.w + 4, 4);
+
+        if (o.kind === "crystal") {
+          const glowCol = o.color || "#ffd248";
+          const pulse = 0.25 + Math.sin(this.time * 5 + o.x * 0.05) * 0.12;
+          ctx.save();
+          ctx.globalAlpha = pulse;
+          ctx.fillStyle = glowCol;
+          ctx.beginPath();
+          ctx.arc(sx + o.w / 2, sy - o.h / 2, 18, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+          // Crisp 16-bit faceted crystal cluster
+          ctx.fillStyle = "#16101c";
+          ctx.beginPath();
+          ctx.moveTo(sx + 2, sy);
+          ctx.lineTo(sx, sy - 16);
+          ctx.lineTo(sx + o.w / 2, sy - o.h);
+          ctx.lineTo(sx + o.w, sy - 18);
+          ctx.lineTo(sx + o.w - 2, sy);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = glowCol;
+          ctx.beginPath();
+          ctx.moveTo(sx + 4, sy - 2);
+          ctx.lineTo(sx + 2, sy - 15);
+          ctx.lineTo(sx + o.w / 2, sy - o.h + 3);
+          ctx.lineTo(sx + o.w - 2, sy - 17);
+          ctx.lineTo(sx + o.w - 4, sy - 2);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = "rgba(255,255,255,0.65)";
+          ctx.fillRect(sx + Math.round(o.w / 2) - 2, sy - o.h + 7, 3, 14);
+        } else if (props) {
           let cell = 4;
           if (o.kind === "fallen_log") cell = 7;
           else if (o.destructible) cell = o.hp <= o.maxHp * 0.55 ? 6 : 5;
@@ -497,14 +628,14 @@
           const drawX = sx + Math.round(o.w / 2) - 32;
           const drawY = sy - 62;
           ctx.drawImage(props, cell * 64, 0, 64, 64, drawX, drawY, 64, 64);
+        }
 
-          if (o.hitFlash > 0) {
-            ctx.save();
-            ctx.globalAlpha = 0.55;
-            ctx.fillStyle = "#ffffff";
-            ctx.fillRect(sx, sy - o.h, o.w, o.h);
-            ctx.restore();
-          }
+        if (o.hitFlash > 0) {
+          ctx.save();
+          ctx.globalAlpha = 0.55;
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(sx, sy - o.h, o.w, o.h);
+          ctx.restore();
         }
       }
     }
@@ -513,7 +644,17 @@
       for (const m of this.windMotes) {
         const sx = Math.round(m.x);
         const sy = Math.round(m.y);
-        if (m.isLeaf) {
+        if (this.atmosphere === "snow") {
+          ctx.fillStyle = "rgba(232, 244, 255, 0.72)";
+          ctx.fillRect(sx, sy, m.isLeaf ? 2 : 1, m.isLeaf ? 2 : 1);
+        } else if (this.atmosphere === "spore") {
+          ctx.fillStyle = m.isLeaf ? "rgba(124, 255, 208, 0.65)" : "rgba(220, 255, 232, 0.45)";
+          ctx.fillRect(sx, sy, 2, 2);
+        } else if (this.atmosphere === "ember") {
+          const ey = (VIEW_H - ((sy + Math.round(this.time * 28)) % VIEW_H));
+          ctx.fillStyle = m.isLeaf ? "#ffe26a" : "#ff6a28";
+          ctx.fillRect(sx, ey, 2, 2);
+        } else if (m.isLeaf) {
           ctx.fillStyle = "#88a84e";
           ctx.fillRect(sx, sy, 3, 2);
         } else {

@@ -77,6 +77,9 @@
         difficulty: "medium", // easy | medium | hard
         shake: true,
         touch: "auto", // auto | on | off
+        touchSize: "normal", // compact | normal | large
+        touchLayout: "standard", // standard | lefty
+        keyBindings: DB.Input && DB.Input.getDefaultBindings ? DB.Input.getDefaultBindings() : {},
       };
 
       this.player = new DB.Player(90, 232);
@@ -175,6 +178,9 @@
       DB.Audio.setBgmEnabled(this.settings.bgm);
       DB.Audio.setVolume(this.settings.volume);
       DB.Effects.shakeEnabled = this.settings.shake;
+      if (DB.Input && DB.Input.setBindings && this.settings.keyBindings) {
+        DB.Input.setBindings(this.settings.keyBindings);
+      }
       if (this.player && DB.Difficulties) {
         this.player.setDifficultyMods(DB.Difficulties[this.settings.difficulty] || DB.Difficulties.medium);
       }
@@ -384,8 +390,11 @@
         }
       }
 
-      // Combat & Pickups
+      // Combat, Interactive Hazards & Pickups
       DB.Combat.update(dt, this.player, this.enemies, this.camX, VIEW_W);
+      if (DB.Environment && DB.Environment.applyGeysers) {
+        DB.Environment.applyGeysers(this.player, this.enemies);
+      }
       DB.Effects.update(dt, lvl.groundY);
 
       // Player pickup collection
@@ -394,16 +403,25 @@
         const orb = DB.Effects.pickups[i];
         const oBox = { x: orb.x - 10, y: orb.y - 10, w: 20, h: 20 };
         if (this.player.alive && DB.Combat.aabb(pBox, oBox)) {
-          if (orb.kind === "hp") {
+          if (orb.kind === "dragon") {
+            this.player.hp = Math.min(this.player.maxHp, this.player.hp + 10);
+            this.player.ki = Math.min(this.player.maxKi, this.player.ki + 30);
+            this.player.gainSsjEnergy(25);
+            this.addScore(250);
+            DB.Effects.spawnShockwave(orb.x, orb.y, 26, "#ffd440");
+            DB.Effects.spawnBurst(orb.x, orb.y, "#ffe060", 12, 110);
+            DB.Effects.spawnPopup(this.player.x, this.player.y - 46, "4-STAR ORB! +25 SSJ", "#ffd440");
+          } else if (orb.kind === "hp") {
             const heal = 22;
             this.player.hp = Math.min(this.player.maxHp, this.player.hp + heal);
+            this.addScore(50);
             DB.Effects.spawnPopup(this.player.x, this.player.y - 44, `+${heal} HP`, "#64f084");
           } else {
             const gain = 24;
             this.player.ki = Math.min(this.player.maxKi, this.player.ki + gain);
+            this.addScore(50);
             DB.Effects.spawnPopup(this.player.x, this.player.y - 44, `+${gain} KI`, "#58e0ff");
           }
-          this.addScore(50);
           DB.Audio.play("pickup");
           DB.Effects.pickups.splice(i, 1);
         }
@@ -591,6 +609,10 @@
 
       u.formBadge.textContent = this.player.isSSJ ? "SUPER SAIYAN" : "BASE";
       u.formBadge.classList.toggle("ssj", this.player.isSSJ);
+      if (DB.Input && DB.Input.formatCode && this.settings.keyBindings) {
+        const tKey = DB.Input.formatCode(this.settings.keyBindings.transform || "KeyT");
+        u.ssjPrompt.textContent = `SSJ READY! PRESS [${tKey}] TO TRANSFORM!`;
+      }
       u.ssjPrompt.classList.toggle("hidden", this.player.isSSJ || this.player.ssjMeter < this.player.maxSsjMeter);
       this._drawPortrait(this.player.isSSJ);
 
@@ -690,14 +712,21 @@
       u.setDiff.textContent = this.settings.difficulty.toUpperCase();
       u.setShake.textContent = this.settings.shake ? "ON" : "OFF";
       u.setTouch.textContent = this.settings.touch.toUpperCase();
+      if (u.setTouchSize) u.setTouchSize.textContent = (this.settings.touchSize || "normal").toUpperCase();
+      if (u.setTouchLayout) u.setTouchLayout.textContent = this.settings.touchLayout === "lefty" ? "LEFT-HANDED" : "STANDARD";
 
-      // Touch Controls visibility
+      // Touch Controls visibility & customization classes
       const isTouchDevice = "ontouchstart" in window || navigator.maxTouchPoints > 0;
       const showTouch =
         inGameplay &&
         this.state !== "paused" &&
         (this.settings.touch === "on" || (this.settings.touch === "auto" && isTouchDevice));
       u.touchControls.classList.toggle("hidden", !showTouch);
+      u.touchControls.classList.remove("size-compact", "size-normal", "size-large", "layout-lefty");
+      u.touchControls.classList.add(`size-${this.settings.touchSize || "normal"}`);
+      if (this.settings.touchLayout === "lefty") {
+        u.touchControls.classList.add("layout-lefty");
+      }
 
       if (inGameplay) {
         this._updateHudLive();
