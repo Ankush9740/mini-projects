@@ -463,10 +463,10 @@
         case "walk": {
           if (this.landingTimer > 0) return 15;
           const speed = Math.abs(this.vx);
-          if (speed >= 108) {
-            return 8 + (Math.floor(this.animTimer * 12) % 4);
+          if (speed >= 104) {
+            return 8 + (Math.floor(this.animTimer * 13) % 4);
           }
-          return 4 + (Math.floor(this.animTimer * 9) % 4);
+          return 4 + (Math.floor(this.animTimer * 10) % 4);
         }
         case "jump":
           if (this.vy < -180) return 12;
@@ -530,7 +530,7 @@
       const frame = this._getFrameIndex();
       ctx.translate(sx, sy);
       ctx.scale(this.facing, 1);
-      ctx.drawImage(sheet, frame * 64, 0, 64, 64, -32, -56, 64, 64);
+      ctx.drawImage(sheet, frame * 64, 0, 64, 64, -32, -57, 64, 64);
 
       // Kamehameha charging energy ball at Goku's cupped hands
       if (this.state === "kame_charge") {

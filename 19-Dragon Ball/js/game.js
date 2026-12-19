@@ -458,10 +458,10 @@
         }
       };
 
-      drawTiled(this.assets[lvl.skyKey], 0.08);
+      drawTiled(this.assets[lvl.skyKey], lvl.id === 1 ? 0.14 : 0.18);
       DB.Environment.renderSkyLife(ctx, scrollX, this.assets);
-      if (lvl.farKey) drawTiled(this.assets[lvl.farKey], 0.2);
-      drawTiled(this.assets[lvl.midKey], 0.48);
+      if (lvl.farKey) drawTiled(this.assets[lvl.farKey], 0.24);
+      drawTiled(this.assets[lvl.midKey], 0.45);
       drawTiled(this.assets[lvl.groundKey], 1.0);
       DB.Environment.renderTerrainAndWorld(ctx, scrollX, this.assets, !!lvl.hasCustomTerrain);
     }
@@ -523,14 +523,15 @@
       pctx.clearRect(0, 0, 96, 96);
 
       const t = performance.now() / 1000;
-      const frame = Math.floor(t * 5) % 4;
+      const frame = Math.floor(t * 4) % 4;
       if (this.assets.effects) {
         pctx.save();
-        pctx.globalAlpha = 0.45 + Math.sin(t * 6) * 0.15;
-        pctx.drawImage(this.assets.effects, 5 * 32, 0, 32, 32, 8, 10, 80, 84);
+        pctx.globalAlpha = 0.35 + Math.sin(t * 5) * 0.12;
+        pctx.drawImage(this.assets.effects, 5 * 32, 0, 32, 32, 10, 8, 76, 86);
         pctx.restore();
       }
-      pctx.drawImage(sheet, frame * 64, 0, 64, 64, 0, 2, 96, 96);
+      // Draw crisp canonical Goku centered (1.45x integer-friendly scale)
+      pctx.drawImage(sheet, frame * 64, 0, 64, 64, 0, 4, 96, 96);
     }
 
     _drawPortrait(ssj) {
@@ -541,8 +542,8 @@
       const pctx = this.portraitCtx;
       pctx.imageSmoothingEnabled = false;
       pctx.clearRect(0, 0, 32, 32);
-      // Crop Goku's sculpted head & upper shoulders from frame 0 (64x64 cell)
-      pctx.drawImage(sheet, 15, 5, 30, 30, 0, 0, 32, 32);
+      // Frame Goku's full iconic spiky hair & fierce face from canonical Frame 0!
+      pctx.drawImage(sheet, 15, 2, 32, 32, 0, 0, 32, 32);
     }
 
     _getRemainingEnemiesCount() {
