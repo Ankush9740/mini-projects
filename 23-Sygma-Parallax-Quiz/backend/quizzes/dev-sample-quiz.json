@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "title": "PARALLAX Dev Test Quiz",
+  "description": "Five-question sample quiz in Quizloom portable JSON v1 format for local manual testing.",
+  "pointsPerCorrectAnswer": 100,
+  "questions": [
+    {
+      "question": "Which HTTP status code indicates that a new resource was successfully created?",
+      "options": [
+        "200 OK",
+        "201 Created",
+        "204 No Content",
+        "304 Not Modified"
+      ],
+      "correctAnswer": 1,
+      "timeLimit": 30
+    },
+    {
+      "question": "Which protocol provides full-duplex communication over a single persistent TCP connection?",
+      "options": [
+        "HTTP/1.0",
+        "SMTP",
+        "WebSocket",
+        "DNS"
+      ],
+      "correctAnswer": 2,
+      "timeLimit": 25
+    },
+    {
+      "question": "In TypeScript, what compiler option ensures values checked by index on an array or record may be undefined?",
+      "options": [
+        "noUncheckedIndexedAccess",
+        "skipLibCheck",
+        "isolatedModules",
+        "resolveJsonModule"
+      ],
+      "correctAnswer": 0,
+      "timeLimit": 30
+    },
+    {
+      "question": "Which PostgreSQL data type is designed for indexed binary JSON storage?",
+      "options": [
+        "TEXT",
+        "BYTEA",
+        "JSONB",
+        "HSTORE"
+      ],
+      "correctAnswer": 2,
+      "timeLimit": 25
+    },
+    {
+      "question": "Which layer must remain authoritative for question timers and answer scoring in PARALLAX?",
+      "options": [
+        "Browser localStorage",
+        "React component state",
+        "CSS animations",
+        "Backend server"
+      ],
+      "correctAnswer": 3,
+      "timeLimit": 20
+    }
+  ]
+}
