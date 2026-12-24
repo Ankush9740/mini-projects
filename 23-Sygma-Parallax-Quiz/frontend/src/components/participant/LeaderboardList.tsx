@@ -5,6 +5,7 @@ interface LeaderboardListProps {
   entries: LeaderboardEntry[];
   currentParticipantId?: string;
   compact?: boolean;
+  variantById?: Map<string, number>;
 }
 
 function getRankStyle(rank: number): string {
@@ -18,6 +19,7 @@ export function LeaderboardList({
   entries,
   currentParticipantId,
   compact = false,
+  variantById,
 }: LeaderboardListProps) {
   if (entries.length === 0) {
     return (
@@ -53,7 +55,11 @@ export function LeaderboardList({
               {entry.rank}
             </span>
 
-            <CharacterAvatar characterId={entry.characterId} size={compact ? 36 : 42} />
+            <CharacterAvatar
+              characterId={entry.characterId}
+              variantIndex={variantById?.get(entry.participantId) ?? 0}
+              size={compact ? 36 : 42}
+            />
 
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">

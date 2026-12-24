@@ -19,11 +19,6 @@ export interface CharacterDefinition {
   theme: CharacterThemeId;
   description: string;
   bg: string;
-  bgAlt: string;
-  primary: string;
-  accent: string;
-  visor: string;
-  variant: number;
 }
 
 export const CHARACTER_THEMES: CharacterTheme[] = [
@@ -44,11 +39,6 @@ export const CHARACTERS: CharacterDefinition[] = [
     theme: 'sygma',
     description: 'Reads the answer angle before anyone blinks.',
     bg: '#1D1040',
-    bgAlt: '#331A73',
-    primary: '#7D42F5',
-    accent: '#D5C2FF',
-    visor: '#F6F1FF',
-    variant: 0,
   },
   {
     id: 'prism',
@@ -57,11 +47,6 @@ export const CHARACTERS: CharacterDefinition[] = [
     theme: 'sygma',
     description: 'Splits tangled clues into crisp signals.',
     bg: '#1E1138',
-    bgAlt: '#3F236F',
-    primary: '#914DFF',
-    accent: '#63E6BE',
-    visor: '#FFFFFF',
-    variant: 1,
   },
   {
     id: 'vortex',
@@ -70,11 +55,6 @@ export const CHARACTERS: CharacterDefinition[] = [
     theme: 'sygma',
     description: 'Stays centered when the timer heats up.',
     bg: '#140F2F',
-    bgAlt: '#2C2166',
-    primary: '#5425B8',
-    accent: '#FF9E64',
-    visor: '#FFEBD6',
-    variant: 2,
   },
   {
     id: 'zenith',
@@ -83,11 +63,6 @@ export const CHARACTERS: CharacterDefinition[] = [
     theme: 'sygma',
     description: 'Calm under pressure, built for the finale.',
     bg: '#190E33',
-    bgAlt: '#4A2485',
-    primary: '#B99AFF',
-    accent: '#FDE047',
-    visor: '#160D2D',
-    variant: 3,
   },
 
   // Vanguard (Superhero-inspired originals)
@@ -98,11 +73,6 @@ export const CHARACTERS: CharacterDefinition[] = [
     theme: 'vanguard',
     description: 'Locked-in focus when every point counts.',
     bg: '#171E3A',
-    bgAlt: '#25356B',
-    primary: '#3B82F6',
-    accent: '#FBBF24',
-    visor: '#E0F2FE',
-    variant: 0,
   },
   {
     id: 'solaris',
@@ -111,11 +81,6 @@ export const CHARACTERS: CharacterDefinition[] = [
     theme: 'vanguard',
     description: 'High-energy opener with bold instincts.',
     bg: '#3B141A',
-    bgAlt: '#6E2226',
-    primary: '#F97316',
-    accent: '#FDE68A',
-    visor: '#FFF7ED',
-    variant: 1,
   },
   {
     id: 'volt',
@@ -124,11 +89,6 @@ export const CHARACTERS: CharacterDefinition[] = [
     theme: 'vanguard',
     description: 'First finger on the buzzer, every round.',
     bg: '#112536',
-    bgAlt: '#1B435E',
-    primary: '#06B6D4',
-    accent: '#FACC15',
-    visor: '#ECFEFF',
-    variant: 2,
   },
   {
     id: 'kinetic',
@@ -137,11 +97,6 @@ export const CHARACTERS: CharacterDefinition[] = [
     theme: 'vanguard',
     description: 'Turns streaks into unstoppable momentum.',
     bg: '#2A1238',
-    bgAlt: '#4F1E66',
-    primary: '#D946EF',
-    accent: '#A5F3FC',
-    visor: '#FDF4FF',
-    variant: 3,
   },
 
   // Starframe (Anime-inspired originals)
@@ -152,11 +107,6 @@ export const CHARACTERS: CharacterDefinition[] = [
     theme: 'starframe',
     description: 'Reads traps three questions ahead.',
     bg: '#192231',
-    bgAlt: '#2C3D59',
-    primary: '#EF4444',
-    accent: '#F1F5F9',
-    visor: '#FCA5A5',
-    variant: 0,
   },
   {
     id: 'hikari',
@@ -165,11 +115,6 @@ export const CHARACTERS: CharacterDefinition[] = [
     theme: 'starframe',
     description: 'Bright mind, fearless under a ticking clock.',
     bg: '#2B1838',
-    bgAlt: '#4E2A69',
-    primary: '#F472B6',
-    accent: '#FDE047',
-    visor: '#FFF1F2',
-    variant: 1,
   },
   {
     id: 'renji',
@@ -178,11 +123,6 @@ export const CHARACTERS: CharacterDefinition[] = [
     theme: 'starframe',
     description: 'Never skips a tough question or rematch.',
     bg: '#132426',
-    bgAlt: '#1E4045',
-    primary: '#14B8A6',
-    accent: '#FDBA74',
-    visor: '#CCFBF1',
-    variant: 2,
   },
   {
     id: 'mira',
@@ -191,11 +131,6 @@ export const CHARACTERS: CharacterDefinition[] = [
     theme: 'starframe',
     description: 'Quiet precision with a clutch finish.',
     bg: '#1E1B3A',
-    bgAlt: '#36306B',
-    primary: '#818CF8',
-    accent: '#67E8F9',
-    visor: '#EEF2FF',
-    variant: 3,
   },
 
   // Deep Orbit (Sci-fi explorers)
@@ -206,11 +141,6 @@ export const CHARACTERS: CharacterDefinition[] = [
     theme: 'orbit',
     description: 'Plots clean trajectories across trivia fields.',
     bg: '#0E1C2F',
-    bgAlt: '#1A3454',
-    primary: '#E2E8F0',
-    accent: '#38BDF8',
-    visor: '#7DD3FC',
-    variant: 0,
   },
   {
     id: 'kepler',
@@ -219,11 +149,6 @@ export const CHARACTERS: CharacterDefinition[] = [
     theme: 'orbit',
     description: 'Built on steady telemetry and sharp logic.',
     bg: '#17212B',
-    bgAlt: '#2C3F50',
-    primary: '#F59E0B',
-    accent: '#E2E8F0',
-    visor: '#FEF3C7',
-    variant: 1,
   },
   {
     id: 'nova',
@@ -232,11 +157,6 @@ export const CHARACTERS: CharacterDefinition[] = [
     theme: 'orbit',
     description: 'Charts the unknown with bold leaps.',
     bg: '#23132E',
-    bgAlt: '#432059',
-    primary: '#C084FC',
-    accent: '#34D399',
-    visor: '#F3E8FF',
-    variant: 2,
   },
   {
     id: 'drifter',
@@ -245,11 +165,6 @@ export const CHARACTERS: CharacterDefinition[] = [
     theme: 'orbit',
     description: 'Finds shortcuts when options look identical.',
     bg: '#101F1C',
-    bgAlt: '#1D3B34',
-    primary: '#10B981',
-    accent: '#A7F3D0',
-    visor: '#ECFDF5',
-    variant: 3,
   },
 
   // Neon Grid (Cyberpunk runners)
@@ -260,11 +175,6 @@ export const CHARACTERS: CharacterDefinition[] = [
     theme: 'neongrid',
     description: 'Decodes trick phrasing in milliseconds.',
     bg: '#121121',
-    bgAlt: '#231F47',
-    primary: '#22D3EE',
-    accent: '#A855F7',
-    visor: '#CFFAFE',
-    variant: 0,
   },
   {
     id: 'glitch',
@@ -273,11 +183,6 @@ export const CHARACTERS: CharacterDefinition[] = [
     theme: 'neongrid',
     description: 'Unpredictable wild card in the top ten.',
     bg: '#231026',
-    bgAlt: '#451D4A',
-    primary: '#FB7185',
-    accent: '#2DD4BF',
-    visor: '#FFE4E6',
-    variant: 1,
   },
   {
     id: 'proxy',
@@ -286,11 +191,6 @@ export const CHARACTERS: CharacterDefinition[] = [
     theme: 'neongrid',
     description: 'Always synced, never drops a frame.',
     bg: '#111827',
-    bgAlt: '#1F2F4B',
-    primary: '#A3E635',
-    accent: '#38BDF8',
-    visor: '#ECFCCB',
-    variant: 2,
   },
   {
     id: 'vector',
@@ -299,11 +199,6 @@ export const CHARACTERS: CharacterDefinition[] = [
     theme: 'neongrid',
     description: 'Calculates odds straight down the line.',
     bg: '#1A132B',
-    bgAlt: '#332257',
-    primary: '#F43F5E',
-    accent: '#C4B5FD',
-    visor: '#FFE4E6',
-    variant: 3,
   },
 
   // Arcane Guild (Fantasy adventurers)
@@ -314,11 +209,6 @@ export const CHARACTERS: CharacterDefinition[] = [
     theme: 'arcane',
     description: 'Sworn to crisp logic and steady hands.',
     bg: '#1B1A2E',
-    bgAlt: '#312E52',
-    primary: '#60A5FA',
-    accent: '#FBBF24',
-    visor: '#EFF6FF',
-    variant: 0,
   },
   {
     id: 'pyre',
@@ -327,11 +217,6 @@ export const CHARACTERS: CharacterDefinition[] = [
     theme: 'arcane',
     description: 'Burns through deep trivia lore.',
     bg: '#2E1510',
-    bgAlt: '#542619',
-    primary: '#FB923C',
-    accent: '#FEF08A',
-    visor: '#FFF7ED',
-    variant: 1,
   },
   {
     id: 'verdant',
@@ -340,11 +225,6 @@ export const CHARACTERS: CharacterDefinition[] = [
     theme: 'arcane',
     description: 'Patient observer waiting for the strike.',
     bg: '#12261C',
-    bgAlt: '#214A35',
-    primary: '#34D399',
-    accent: '#FDE68A',
-    visor: '#ECFDF5',
-    variant: 2,
   },
   {
     id: 'sage',
@@ -353,11 +233,6 @@ export const CHARACTERS: CharacterDefinition[] = [
     theme: 'arcane',
     description: 'Remembers obscure facts from everywhere.',
     bg: '#221738',
-    bgAlt: '#3E2A66',
-    primary: '#C084FC',
-    accent: '#FCD34D',
-    visor: '#FAF5FF',
-    variant: 3,
   },
 ];
 

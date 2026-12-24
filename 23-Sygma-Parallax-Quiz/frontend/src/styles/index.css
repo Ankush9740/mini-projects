@@ -36,6 +36,26 @@
   --color-danger-soft: #fdeceb;
   --color-danger-border: #f5b8b4;
 
+  /* Projector & dark stage semantic tokens */
+  --color-stage-surface: #1b1038;
+  --color-stage-muted: #2a1a52;
+  --color-stage-border-muted: #2d1d57;
+  --color-stage-ink-dim: #9e91bf;
+
+  /* Timer state semantic tokens */
+  --color-timer-surface: #221445;
+  --color-timer-track: #362268;
+  --color-timer-active: #914dff;
+  --color-timer-warning: #fbbf24;
+  --color-timer-urgent: #f87171;
+  --color-timer-expired: #574d6e;
+
+  /* Shared option accent tokens (restrained for projector/stage distinction) */
+  --color-option-a: #7c3aed;
+  --color-option-b: #2563eb;
+  --color-option-c: #d97706;
+  --color-option-d: #0d9488;
+
   /* Space Grotesk for display/headings, Manrope for UI/body, JetBrains Mono for tabular numbers */
   --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;

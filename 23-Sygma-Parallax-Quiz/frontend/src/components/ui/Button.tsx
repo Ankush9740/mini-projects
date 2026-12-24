@@ -1,8 +1,16 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { Loader2 } from 'lucide-react';
 
-type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
-type ButtonSize = 'md' | 'lg';
+export type ButtonVariant =
+  | 'primary'
+  | 'secondary'
+  | 'ghost'
+  | 'danger'
+  | 'dark-secondary'
+  | 'dark-danger'
+  | 'dark-ghost';
+
+export type ButtonSize = 'sm' | 'md' | 'lg';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
@@ -21,9 +29,16 @@ const variantClasses: Record<ButtonVariant, string> = {
     'bg-transparent text-ink-secondary border border-transparent hover:bg-surface-muted hover:text-ink disabled:opacity-50',
   danger:
     'bg-danger text-ink-on-dark border border-transparent hover:opacity-90 disabled:opacity-50',
+  'dark-secondary':
+    'bg-deep-elevated text-ink-on-dark border border-deep-border hover:border-lavender/60 active:bg-stage-muted disabled:bg-stage-surface disabled:border-stage-border-muted disabled:text-stage-ink-dim',
+  'dark-danger':
+    'bg-danger/15 text-danger-soft border border-danger-border/40 hover:bg-danger/25 active:bg-danger/30 disabled:opacity-45',
+  'dark-ghost':
+    'bg-transparent text-ink-on-dark-muted border border-transparent hover:bg-deep-elevated hover:text-ink-on-dark disabled:opacity-45',
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
+  sm: 'min-h-9 px-3 text-xs font-semibold',
   md: 'min-h-11 px-4 text-sm font-semibold',
   lg: 'min-h-12 px-6 text-base font-semibold',
 };
@@ -52,7 +67,11 @@ export function Button({
       {loading ? (
         <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
       ) : (
-        icon && <span className="inline-flex shrink-0" aria-hidden="true">{icon}</span>
+        icon && (
+          <span className="inline-flex shrink-0" aria-hidden="true">
+            {icon}
+          </span>
+        )
       )}
       <span>{children}</span>
     </button>

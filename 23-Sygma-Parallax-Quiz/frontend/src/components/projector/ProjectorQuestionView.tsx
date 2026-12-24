@@ -1,14 +1,14 @@
 import { Users } from 'lucide-react';
 import { useCountdown } from '../../hooks/useCountdown';
+import { getOptionLetter } from '../../lib/constants';
 import type { SessionStateView } from '../../types/protocol';
 import { ProjectorTimerRing } from './ProjectorTimerRing';
 
-const OPTION_LETTERS = ['A', 'B', 'C', 'D'] as const;
 const OPTION_ACCENTS = [
-  'bg-violet text-ink-on-dark',
-  'bg-[#2563EB] text-white',
-  'bg-[#D97706] text-white',
-  'bg-[#0D9488] text-white',
+  'bg-option-a text-ink-on-dark',
+  'bg-option-b text-ink-on-dark',
+  'bg-option-c text-ink-on-dark',
+  'bg-option-d text-ink-on-dark',
 ] as const;
 
 interface ProjectorQuestionViewProps {
@@ -99,7 +99,7 @@ export function ProjectorQuestionView({
                 OPTION_ACCENTS[index] ?? 'bg-primary text-ink-on-dark'
               }`}
             >
-              {OPTION_LETTERS[index]}
+              {getOptionLetter(index)}
             </span>
             <span className="text-xl font-semibold leading-snug text-ink-on-dark xl:text-2xl">
               {option}

@@ -1,10 +1,9 @@
 import { useMemo } from 'react';
 import { Check, CheckCircle2 } from 'lucide-react';
 import { assignCharacterVariants } from '../../lib/characters';
+import { getOptionLetter } from '../../lib/constants';
 import type { AnswerRevealSummary, SessionStateView } from '../../types/protocol';
 import { ProjectorLeaderboardView } from './ProjectorLeaderboardView';
-
-const OPTION_LETTERS = ['A', 'B', 'C', 'D'] as const;
 
 interface ProjectorRevealViewProps {
   sessionState: SessionStateView;
@@ -99,7 +98,7 @@ export function ProjectorRevealView({
                         : 'border border-deep-border bg-deep text-ink-on-dark-muted'
                     }`}
                   >
-                    {OPTION_LETTERS[index]}
+                    {getOptionLetter(index)}
                   </span>
 
                   <span

@@ -20,12 +20,12 @@ export function ProjectorTimerRing({
   const isWarning = !expired && !isUrgent && ratio <= 0.35;
 
   const strokeColor = expired
-    ? '#574D6E'
+    ? 'var(--color-timer-expired)'
     : isUrgent
-      ? '#F87171'
+      ? 'var(--color-timer-urgent)'
       : isWarning
-        ? '#FBBF24'
-        : '#914DFF';
+        ? 'var(--color-timer-warning)'
+        : 'var(--color-timer-active)';
 
   const dashOffset = CIRCUMFERENCE * (1 - ratio);
 
@@ -40,8 +40,8 @@ export function ProjectorTimerRing({
           cx="50"
           cy="50"
           r={RADIUS}
-          fill="#221445"
-          stroke="#362268"
+          fill="var(--color-timer-surface)"
+          stroke="var(--color-timer-track)"
           strokeWidth="7"
         />
         <circle

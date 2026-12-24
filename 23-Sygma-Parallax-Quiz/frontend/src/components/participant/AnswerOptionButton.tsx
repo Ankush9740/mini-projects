@@ -1,6 +1,5 @@
 import { Check, X } from 'lucide-react';
-
-const OPTION_LABELS = ['A', 'B', 'C', 'D'] as const;
+import { getOptionLetter } from '../../lib/constants';
 
 type OptionState =
   | 'default'
@@ -30,7 +29,7 @@ export function AnswerOptionButton({
   disabled,
   onSelect,
 }: AnswerOptionButtonProps) {
-  const label = OPTION_LABELS[index] ?? String(index + 1);
+  const label = getOptionLetter(index);
 
   const containerClasses: Record<OptionState, string> = {
     default:

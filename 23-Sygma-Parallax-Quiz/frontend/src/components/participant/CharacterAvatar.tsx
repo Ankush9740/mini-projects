@@ -10,6 +10,8 @@ interface CharacterAvatarProps {
   className?: string;
   /** Assigned variant index when multiple participants share the same character. */
   variantIndex?: number;
+  /** Use eager/high-priority loading for above-the-fold portraits. */
+  priority?: boolean;
 }
 
 export function CharacterAvatar({
@@ -17,6 +19,7 @@ export function CharacterAvatar({
   size = 48,
   className = '',
   variantIndex = 0,
+  priority = false,
 }: CharacterAvatarProps) {
   const c = getCharacterById(characterId);
   const imgUrl = getCharacterImageUrl(characterId);
@@ -41,7 +44,8 @@ export function CharacterAvatar({
         alt={`${c.name} — ${c.title}`}
         width={size}
         height={size}
-        loading="lazy"
+        loading={priority ? 'eager' : 'lazy'}
+        fetchPriority={priority ? 'high' : undefined}
         decoding="async"
         className={`h-full w-full object-cover object-top ${
           isDuplicateVariant ? 'rounded-[6px]' : 'rounded-lg'

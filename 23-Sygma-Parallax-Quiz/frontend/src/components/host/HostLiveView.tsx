@@ -9,13 +9,12 @@ import {
 } from 'lucide-react';
 import { useCountdown } from '../../hooks/useCountdown';
 import type { HostActionType } from '../../hooks/useHostSession';
+import { getOptionLetter } from '../../lib/constants';
 import type { AnswerRevealSummary, SessionStateView } from '../../types/protocol';
 import { CountdownTimer } from '../participant/CountdownTimer';
 import { Button } from '../ui/Button';
 import { StatusBadge } from '../ui/StatusBadge';
 import { HostParticipantMonitor } from './HostParticipantMonitor';
-
-const OPTION_LETTERS = ['A', 'B', 'C', 'D'] as const;
 
 interface HostLiveViewProps {
   sessionState: SessionStateView;
@@ -159,7 +158,7 @@ export function HostLiveView({
                             : 'border-border-strong bg-card text-ink'
                         }`}
                       >
-                        {OPTION_LETTERS[idx]}
+                        {getOptionLetter(idx)}
                       </span>
                       <span className="min-w-0 flex-1 text-sm font-semibold text-ink sm:text-base">
                         {option}

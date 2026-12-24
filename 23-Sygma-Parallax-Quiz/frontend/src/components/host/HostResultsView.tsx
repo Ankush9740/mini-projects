@@ -1,9 +1,8 @@
 import { Check, ExternalLink, Plus, Trophy } from 'lucide-react';
+import { getOptionLetter } from '../../lib/constants';
 import type { FinalResultsView } from '../../types/protocol';
 import { LeaderboardList } from '../participant/LeaderboardList';
 import { Button } from '../ui/Button';
-
-const OPTION_LETTERS = ['A', 'B', 'C', 'D'] as const;
 
 interface HostResultsViewProps {
   results: FinalResultsView;
@@ -119,7 +118,7 @@ export function HostResultsView({
                           }`}
                         >
                           <span className="flex min-w-0 items-center gap-1.5">
-                            <span className="font-display font-bold">{OPTION_LETTERS[optIdx]}</span>
+                            <span className="font-display font-bold">{getOptionLetter(optIdx)}</span>
                             <span className="truncate">{opt}</span>
                           </span>
                           <span className="inline-flex shrink-0 items-center gap-1">
