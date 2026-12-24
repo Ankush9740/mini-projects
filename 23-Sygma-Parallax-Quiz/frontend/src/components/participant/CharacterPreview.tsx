@@ -28,7 +28,12 @@ export function CharacterPreview({ characterId, displayName, roomCode }: Charact
 
       <div className="flex items-center gap-3.5 sm:gap-4">
         <div className="animate-pop-in shrink-0 rounded-xl border border-lavender/35 bg-deep-elevated p-1.5" key={character.id}>
-          <CharacterAvatar characterId={character.id} size={76} className="h-[72px] w-[72px] sm:h-[84px] sm:w-[84px]" />
+          <CharacterAvatar
+            characterId={character.id}
+            size={84}
+            priority
+            className="h-[72px] w-[72px] sm:h-[84px] sm:w-[84px]"
+          />
         </div>
         <div className="min-w-0 flex-1">
           <p className="font-display truncate text-xl font-bold tracking-tight text-ink-on-dark">

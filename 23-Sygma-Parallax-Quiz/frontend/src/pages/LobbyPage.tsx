@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Hourglass, Loader2, Users, Wifi, WifiOff } from 'lucide-react';
+import { Hourglass, Users, Wifi, WifiOff } from 'lucide-react';
 import { ParticipantShell } from '../app/ParticipantShell';
 import { CharacterAvatar } from '../components/participant/CharacterAvatar';
 import { Button } from '../components/ui/Button';
 import { ConnectionBanner } from '../components/ui/ConnectionBanner';
+import { PageErrorCard, PageLoadingCard } from '../components/ui/PageStateCard';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { useParticipantSession } from '../hooks/useParticipantSession';
 import { assignCharacterVariants, getCharacterById } from '../lib/characters';
@@ -22,6 +23,10 @@ export function LobbyPage() {
     missingSession,
     retryConnection,
   } = useParticipantSession(roomCode);
+
+  useEffect(() => {
+    document.title = roomCode ? `Lobby #${roomCode} — PARALLAX` : 'Lobby — PARALLAX';
+  }, [roomCode]);
 
   const phase = sessionState?.phase;
   const hasNavigatedRef = useRef<string | null>(null);
@@ -46,10 +51,15 @@ export function LobbyPage() {
     [sessionState?.participants],
   );
 
+  const connectedCount = useMemo(
+    () => (sessionState?.participants ?? []).filter((p) => p.connected).length,
+    [sessionState?.participants],
+  );
+
   return (
     <ParticipantShell
       roomCode={roomCode}
-      maxWidth="medium"
+      maxWidth="wide"
       compactHeader
       headerRight={
         connectionStatus === 'connected' ? (
@@ -74,125 +84,128 @@ export function LobbyPage() {
       <div className="space-y-5">
         <ConnectionBanner status={connectionStatus} onRetry={retryConnection} />
 
-        {loading && !sessionState && (
-          <div className="flex flex-col items-center justify-center rounded-xl border border-border-subtle bg-card px-6 py-16 text-center">
-            <Loader2 className="h-7 w-7 animate-spin text-primary" aria-hidden="true" />
-            <p className="mt-3 text-sm font-medium text-ink-secondary">Entering the lobby…</p>
-          </div>
-        )}
+        {loading && !sessionState && <PageLoadingCard message="Entering the lobby…" />}
 
         {(error || missingSession) && !loading && (
-          <div
-            role="alert"
-            className="rounded-xl border border-danger-border bg-card p-6 text-center"
-          >
-            <h1 className="text-lg font-bold text-ink">Unable to enter lobby</h1>
-            <p className="mt-1.5 text-sm text-ink-secondary">
-              {error ?? 'No active participant session was found for this room.'}
-            </p>
-            <Button className="mt-5" onClick={() => navigate('/join')}>
-              Back to join screen
-            </Button>
-          </div>
+          <PageErrorCard
+            title="Unable to enter lobby"
+            message={error ?? 'No active participant session was found for this room.'}
+            action={<Button onClick={() => navigate('/join')}>Back to join screen</Button>}
+          />
         )}
 
         {sessionState && storedSession && (
-          <>
-            {/* Player identity card */}
-            <section className="parallax-stage-pattern rounded-xl border border-deep-border p-5 text-ink-on-dark">
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <div className="flex min-w-0 items-center gap-3.5">
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] lg:items-start">
+            {/* Left column: Player pass + session status */}
+            <div className="space-y-4 lg:sticky lg:top-6">
+              <section className="parallax-stage-pattern rounded-xl border border-deep-border p-5 text-ink-on-dark">
+                <div className="flex items-center justify-between gap-2 pb-4">
+                  <span className="text-[10px] font-semibold tracking-[0.14em] text-lavender uppercase">
+                    You&apos;re in
+                  </span>
+                  <span className="tabular-nums rounded-md border border-deep-border bg-deep-elevated px-2.5 py-0.5 font-mono text-xs font-bold tracking-[0.06em] text-ink-on-dark">
+                    #{sessionState.roomCode}
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-4">
                   <CharacterAvatar
                     characterId={sessionState.self?.characterId ?? storedSession.characterId}
                     variantIndex={characterVariants.get(storedSession.participantId) ?? 0}
-                    size={58}
+                    size={72}
+                    priority
                   />
-                  <div className="min-w-0">
-                    <span className="text-[10px] font-semibold tracking-[0.14em] text-lavender uppercase">
-                      You&apos;re in
-                    </span>
-                    <h1 className="truncate text-xl font-extrabold text-ink-on-dark sm:text-2xl">
+                  <div className="min-w-0 flex-1">
+                    <h1 className="truncate text-2xl font-bold text-ink-on-dark">
                       {sessionState.self?.displayName ?? storedSession.displayName}
                     </h1>
                     {selfProfile && (
-                      <p className="text-xs text-ink-on-dark-muted">
+                      <p className="mt-0.5 text-sm font-medium text-lavender">
                         {selfProfile.name} · {selfProfile.title}
                       </p>
                     )}
                   </div>
                 </div>
+              </section>
 
-                <div className="rounded-lg border border-deep-border bg-deep-elevated px-3.5 py-2 text-right">
-                  <p className="text-[10px] font-semibold tracking-[0.12em] text-lavender uppercase">
-                    Room code
+              <section
+                aria-live="polite"
+                className="flex items-start gap-3.5 rounded-xl border border-primary/25 bg-lavender-tint p-5"
+              >
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary text-ink-on-dark">
+                  <Hourglass className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <div className="min-w-0">
+                  <h2 className="text-base font-bold text-ink">Waiting for the host to start</h2>
+                  <p className="mt-1 text-sm font-semibold text-ink">
+                    {sessionState.quiz.title}
                   </p>
-                  <p className="tabular-nums font-mono text-2xl font-bold tracking-[0.06em] text-ink-on-dark">
-                    {sessionState.roomCode}
+                  <p className="mt-0.5 text-xs text-ink-secondary">
+                    <span className="tabular-nums font-mono font-semibold text-ink">
+                      {sessionState.quiz.totalQuestions}
+                    </span>{' '}
+                    questions ·{' '}
+                    <span className="tabular-nums font-mono font-semibold text-ink">
+                      {sessionState.quiz.pointsPerCorrectAnswer}
+                    </span>{' '}
+                    pts each
+                  </p>
+                  <p className="mt-2 text-xs leading-relaxed text-ink-secondary">
+                    Keep this tab open. Questions start automatically when the host begins the quiz.
                   </p>
                 </div>
-              </div>
-            </section>
+              </section>
+            </div>
 
-            {/* Waiting notice */}
-            <section
-              aria-live="polite"
-              className="flex items-start gap-3.5 rounded-xl border border-primary/25 bg-lavender-tint p-4 sm:p-5"
-            >
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary text-ink-on-dark">
-                <Hourglass className="h-5 w-5" aria-hidden="true" />
-              </div>
-              <div>
-                <h2 className="text-base font-bold text-ink">
-                  Waiting for the host to start
-                </h2>
-                <p className="mt-1 text-sm leading-relaxed text-ink-secondary">
-                  <span className="font-semibold text-ink">{sessionState.quiz.title}</span>
-                  {' · '}
-                  <span className="text-xs">
-                    <span className="tabular-nums font-mono font-semibold">{sessionState.quiz.totalQuestions}</span>{' '}
-                    questions ·{' '}
-                    <span className="tabular-nums font-mono font-semibold">{sessionState.quiz.pointsPerCorrectAnswer}</span>{' '}
-                    pts each
-                  </span>
-                </p>
-                <p className="mt-1 text-xs text-ink-secondary">
-                  Keep this screen open. Questions begin automatically once the host starts the quiz.
-                </p>
-              </div>
-            </section>
-
-            {/* Live participant list */}
-            <section className="rounded-xl border border-border-subtle bg-card p-4 sm:p-5">
-              <div className="mb-4 flex items-center justify-between gap-2">
+            {/* Right column: Wide desktop participant roster */}
+            <section className="rounded-xl border border-border-subtle bg-card p-5 sm:p-6">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3.5">
                 <div className="flex items-center gap-2">
                   <Users className="h-4 w-4 text-primary" aria-hidden="true" />
-                  <h2 className="text-sm font-bold text-ink">Players in lobby</h2>
+                  <h2 className="text-base font-bold text-ink">Players in lobby</h2>
                 </div>
-                <span className="tabular-nums rounded-md border border-border-subtle bg-surface-muted px-2.5 py-0.5 font-mono text-xs font-semibold text-ink">
-                  {sessionState.participantCount}/{sessionState.maxParticipants}
-                </span>
+                <div className="flex items-center gap-3 text-xs font-medium text-ink-secondary">
+                  <span>
+                    <span
+                      key={connectedCount}
+                      className="animate-count-bump tabular-nums font-mono font-semibold text-ink"
+                    >
+                      {connectedCount}
+                    </span>{' '}
+                    online
+                  </span>
+                  <span className="tabular-nums rounded-md border border-border-subtle bg-surface-muted px-2.5 py-0.5 font-mono text-xs font-semibold text-ink">
+                    <span key={sessionState.participantCount} className="animate-count-bump">
+                      {sessionState.participantCount}
+                    </span>
+                    /{sessionState.maxParticipants}
+                  </span>
+                </div>
               </div>
 
-              <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2" aria-label="Joined participants">
+              <ul
+                className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3"
+                aria-label="Joined participants"
+              >
                 {sessionState.participants.map((participant) => {
                   const isSelf = participant.id === storedSession.participantId;
                   return (
                     <li
                       key={participant.id}
-                      className={`flex items-center gap-3 rounded-lg border px-3 py-2.5 ${
+                      className={`animate-pop-in flex items-center gap-3 rounded-lg border px-3 py-2.5 transition-colors duration-200 ${
                         isSelf
-                          ? 'border-violet bg-lavender-soft'
+                          ? 'border-violet bg-lavender-soft ring-1 ring-violet/25'
                           : 'border-border-subtle bg-canvas'
                       }`}
                     >
                       <CharacterAvatar
                         characterId={participant.characterId}
                         variantIndex={characterVariants.get(participant.id) ?? 0}
-                        size={38}
+                        size={42}
                       />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5">
-                          <span className="truncate text-sm font-semibold text-ink">
+                          <span className="truncate text-sm font-bold text-ink">
                             {participant.displayName}
                           </span>
                           {isSelf && (
@@ -216,7 +229,7 @@ export function LobbyPage() {
                 })}
               </ul>
             </section>
-          </>
+          </div>
         )}
       </div>
     </ParticipantShell>

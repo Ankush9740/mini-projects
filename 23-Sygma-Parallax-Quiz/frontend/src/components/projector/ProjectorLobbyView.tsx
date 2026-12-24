@@ -27,9 +27,9 @@ export function ProjectorLobbyView({ sessionState }: ProjectorLobbyViewProps) {
   );
 
   return (
-    <div className="animate-screen-in flex flex-1 flex-col gap-6 xl:gap-8">
-      {/* Stage Join Hero: Room Code + QR Code */}
-      <section className="grid items-center gap-6 rounded-2xl border border-deep-border bg-deep-elevated p-6 md:grid-cols-[minmax(0,1fr)_auto] xl:gap-10 xl:p-10">
+    <div className="animate-screen-in flex flex-1 flex-col gap-5 xl:gap-6">
+      {/* Stage Join Hero: Room Code + QR Code — proportioned for 1366x768 through 1920x1080 */}
+      <section className="grid items-center gap-6 rounded-xl border border-deep-border bg-deep-elevated p-5 md:grid-cols-[minmax(0,1fr)_auto] xl:gap-10 xl:p-8">
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-3">
             <span className="inline-flex items-center gap-2 rounded-md border border-lavender/35 bg-primary/25 px-3 py-1 text-xs font-semibold tracking-[0.12em] text-lavender uppercase xl:text-sm">
@@ -55,8 +55,8 @@ export function ProjectorLobbyView({ sessionState }: ProjectorLobbyViewProps) {
           </p>
         </div>
 
-        <div className="flex flex-col items-center gap-3 justify-self-center md:justify-self-end">
-          <QrJoinCode url={joinUrl} size={220} />
+        <div className="flex flex-col items-center gap-2 justify-self-center md:justify-self-end">
+          <QrJoinCode url={joinUrl} size={184} />
           <span className="text-xs font-semibold tracking-[0.08em] text-ink-on-dark-muted uppercase">
             Scan with phone camera
           </span>
@@ -71,7 +71,10 @@ export function ProjectorLobbyView({ sessionState }: ProjectorLobbyViewProps) {
           </div>
           <div>
             <p className="text-xl font-bold text-ink-on-dark xl:text-2xl">
-              <span className="tabular-nums font-mono text-2xl text-lavender xl:text-3xl">
+              <span
+                key={sessionState.participantCount}
+                className="animate-count-bump tabular-nums font-mono text-2xl text-lavender xl:text-3xl"
+              >
                 {sessionState.participantCount}
               </span>{' '}
               <span className="text-ink-on-dark-muted">/ {sessionState.maxParticipants}</span>{' '}
@@ -90,7 +93,7 @@ export function ProjectorLobbyView({ sessionState }: ProjectorLobbyViewProps) {
       </div>
 
       {/* Live participant portraits grid */}
-      <section className="flex-1 rounded-2xl border border-deep-border bg-deep-elevated/55 p-5 xl:p-7">
+      <section className="flex-1 rounded-xl border border-deep-border bg-deep-elevated/55 p-4 xl:p-6">
         {sessionState.participants.length === 0 ? (
           <div className="flex min-h-[200px] flex-col items-center justify-center text-center">
             <p className="font-display text-2xl font-bold text-ink-on-dark xl:text-3xl">

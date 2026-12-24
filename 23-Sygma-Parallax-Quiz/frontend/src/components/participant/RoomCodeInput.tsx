@@ -130,19 +130,19 @@ export function RoomCodeInput({
             onKeyDown={(e) => handleKeyDown(index, e)}
             onPaste={handlePaste}
             onFocus={(e) => e.currentTarget.select()}
-            className={`transition-press tabular-nums h-14 w-full rounded-lg border text-center font-mono text-2xl font-bold sm:h-16 sm:text-3xl ${
+            className={`transition-press tabular-nums h-14 w-full rounded-lg border text-center font-mono text-2xl font-bold focus-visible:outline-none focus-visible:ring-2 sm:h-16 sm:text-3xl ${
               error
-                ? 'border-danger bg-danger-soft/30 text-danger'
+                ? 'border-danger bg-danger-soft/30 text-danger focus-visible:border-danger focus-visible:ring-danger/30'
                 : digit
-                  ? 'border-primary bg-lavender-tint text-primary'
-                  : 'border-border-strong bg-card text-ink hover:border-primary/60'
+                  ? 'animate-digit-pop border-primary bg-lavender-tint text-primary focus-visible:border-violet focus-visible:ring-violet/40'
+                  : 'border-border-strong bg-card text-ink hover:border-primary/60 focus-visible:border-violet focus-visible:ring-violet/35'
             } disabled:bg-surface-muted disabled:opacity-60`}
           />
         ))}
       </div>
 
       {error && (
-        <p id={errorId} role="alert" className="mt-2 text-xs font-medium text-danger">
+        <p id={errorId} role="alert" className="animate-enter-up mt-2.5 text-xs font-semibold text-danger">
           {error}
         </p>
       )}

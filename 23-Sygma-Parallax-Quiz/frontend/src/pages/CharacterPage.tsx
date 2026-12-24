@@ -31,6 +31,10 @@ export function CharacterPage() {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
+    document.title = 'Choose Character — PARALLAX';
+  }, []);
+
+  useEffect(() => {
     if (!roomCode || !/^\d{6}$/.test(roomCode)) {
       navigate('/join', { replace: true });
     }
@@ -100,29 +104,29 @@ export function CharacterPage() {
   return (
     <ParticipantShell
       roomCode={roomCode}
-      maxWidth="wide"
+      maxWidth="desktop"
       compactHeader
       headerRight={
-        <button
-          type="button"
+        <Button
+          variant="dark-secondary"
+          size="sm"
+          icon={<ArrowLeft className="h-3.5 w-3.5" />}
           onClick={() => navigate('/join')}
-          className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-md border border-deep-border bg-deep-elevated px-2.5 text-xs font-semibold text-ink-on-dark-muted hover:text-ink-on-dark"
         >
-          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           Change code
-        </button>
+        </Button>
       }
     >
-      <form onSubmit={handleSubmit} noValidate className="space-y-6 pb-8">
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:items-start">
-          {/* Preview & Name column */}
-          <div className="space-y-5 lg:sticky lg:top-6">
+      <form onSubmit={handleSubmit} noValidate className="pb-4">
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)] xl:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:items-start">
+          {/* Preview & Name column — kept compact so everything stays visible at 1366x768 */}
+          <div className="space-y-4 lg:sticky lg:top-4">
             <div>
-              <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+              <h1 className="text-2xl font-bold tracking-tight text-ink">
                 Build your player pass
               </h1>
-              <p className="mt-1.5 text-sm text-ink-secondary">
-                Pick any character and enter your name to step into the lobby.
+              <p className="mt-1 text-sm text-ink-secondary">
+                Choose any character and enter your display name to join.
               </p>
             </div>
 
@@ -176,7 +180,7 @@ export function CharacterPage() {
           </div>
 
           {/* Character grid column */}
-          <section className="rounded-xl border border-border-subtle bg-card p-4 sm:p-5">
+          <section className="rounded-xl border border-border-subtle bg-card p-4 xl:p-5">
             <CharacterPicker
               selectedId={characterId}
               onSelect={setCharacterId}

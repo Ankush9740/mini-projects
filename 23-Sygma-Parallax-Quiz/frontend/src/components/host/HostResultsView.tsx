@@ -15,6 +15,10 @@ export function HostResultsView({
   onCreateNewRoom,
   onOpenProjector,
 }: HostResultsViewProps) {
+  const totalSubmitted = results.questions.reduce((sum, q) => sum + q.totalAnswered, 0);
+  const totalCorrect = results.questions.reduce((sum, q) => sum + q.correctSubmissions, 0);
+  const overallAccuracy = totalSubmitted > 0 ? Math.round((totalCorrect / totalSubmitted) * 100) : 0;
+
   return (
     <div className="space-y-6">
       <section className="parallax-stage-pattern rounded-xl border border-deep-border p-6 text-ink-on-dark">
@@ -37,21 +41,21 @@ export function HostResultsView({
               </span>{' '}
               questions ·{' '}
               <span className="tabular-nums font-mono font-semibold text-ink-on-dark">
-                {results.pointsPerCorrectAnswer}
+                {overallAccuracy}%
               </span>{' '}
-              pts each
+              overall accuracy
             </p>
           </div>
 
           <div className="flex flex-wrap gap-2.5">
-            <button
-              type="button"
+            <Button
+              variant="dark-secondary"
+              size="lg"
+              icon={<ExternalLink className="h-4 w-4 text-lavender" />}
               onClick={onOpenProjector}
-              className="transition-press inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-deep-border bg-deep-elevated px-4 text-sm font-semibold text-ink-on-dark hover:border-lavender/60"
             >
-              <ExternalLink className="h-4 w-4 text-lavender" aria-hidden="true" />
               Projector
-            </button>
+            </Button>
             <Button size="lg" icon={<Plus className="h-4 w-4" />} onClick={onCreateNewRoom}>
               New session
             </Button>

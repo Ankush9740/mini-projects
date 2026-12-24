@@ -29,7 +29,7 @@ export function ProjectorLeaderboardView({
   return (
     <section
       aria-label={title}
-      className="flex flex-col rounded-2xl border border-deep-border bg-deep-elevated p-5 xl:p-6"
+      className="flex flex-col rounded-xl border border-deep-border bg-deep-elevated p-5 xl:p-6"
     >
       <div className="mb-4 flex items-center justify-between gap-2 border-b border-deep-border pb-3">
         <div className="flex items-center gap-2.5">

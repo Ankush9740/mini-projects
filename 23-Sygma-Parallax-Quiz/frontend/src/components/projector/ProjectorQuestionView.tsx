@@ -78,7 +78,7 @@ export function ProjectorQuestionView({
       </div>
 
       {/* Center hero question text */}
-      <section className="flex flex-1 items-center justify-center rounded-2xl border border-deep-border bg-deep-elevated/85 px-6 py-10 text-center sm:px-10 xl:px-16 xl:py-14">
+      <section className="flex flex-1 items-center justify-center rounded-xl border border-deep-border bg-deep-elevated px-6 py-8 text-center sm:px-10 xl:px-16 xl:py-12">
         <h1 className="max-w-5xl text-3xl font-bold leading-[1.2] tracking-tight text-ink-on-dark sm:text-4xl lg:text-[44px] xl:text-[52px]">
           {question.question}
         </h1>

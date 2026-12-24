@@ -31,8 +31,15 @@ export function HostShell({
 
   return (
     <div className="flex min-h-dvh flex-col bg-canvas text-ink">
+      <a
+        href="#host-main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink-on-dark"
+      >
+        Skip to main content
+      </a>
+
       <header className="parallax-stage-pattern border-b border-deep-border text-ink-on-dark">
-        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
+        <div className="mx-auto flex w-full max-w-[1480px] flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
           <div className="flex items-center gap-4">
             <BrandMark compact />
             <span className="hidden h-6 w-px bg-deep-border sm:inline-block" aria-hidden="true" />
@@ -82,7 +89,10 @@ export function HostShell({
         </div>
       </header>
 
-      <main className="animate-screen-in mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 py-6 sm:px-6 lg:px-8">
+      <main
+        id="host-main"
+        className="animate-screen-in mx-auto flex w-full max-w-[1480px] flex-1 flex-col px-4 py-5 sm:px-6 lg:px-8 lg:py-6"
+      >
         {children}
       </main>
     </div>

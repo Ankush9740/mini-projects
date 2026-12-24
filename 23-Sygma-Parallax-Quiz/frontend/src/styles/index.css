@@ -209,6 +209,161 @@ textarea {
   animation: parallax-podium-rise 320ms var(--ease-snappy) 0ms both;
 }
 
+@keyframes parallax-count-bump {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.16);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-count-bump {
+  display: inline-block;
+  animation: parallax-count-bump 240ms var(--ease-snappy) both;
+}
+
+@keyframes parallax-bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.animate-bar-grow {
+  transform-origin: left center;
+  animation: parallax-bar-grow 420ms var(--ease-snappy) both;
+}
+
+@keyframes parallax-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-row-in {
+  animation: parallax-row-in 240ms var(--ease-snappy) both;
+}
+
+@keyframes parallax-enter-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-enter-up {
+  animation: parallax-enter-up 300ms var(--ease-snappy) both;
+}
+
+@keyframes parallax-digit-pop {
+  0% {
+    transform: scale(0.92);
+  }
+  60% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-digit-pop {
+  animation: parallax-digit-pop 160ms var(--ease-snappy) both;
+}
+
+@property --parallax-energy-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes parallax-energy-orbit {
+  from {
+    --parallax-energy-angle: 0deg;
+  }
+  to {
+    --parallax-energy-angle: 360deg;
+  }
+}
+
+/* Flowing clockwise electric-violet energy border exclusively for Join Room card */
+.join-energy-shell {
+  position: relative;
+  border-radius: 14px;
+}
+
+.join-energy-aura {
+  position: absolute;
+  inset: -2px;
+  border-radius: 16px;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.42;
+  filter: blur(10px);
+  background: conic-gradient(
+    from var(--parallax-energy-angle),
+    transparent 0deg,
+    transparent 245deg,
+    rgba(84, 37, 184, 0.7) 290deg,
+    rgba(145, 77, 255, 0.95) 334deg,
+    rgba(215, 194, 255, 0.95) 354deg,
+    transparent 360deg
+  );
+  animation: parallax-energy-orbit 4.6s linear infinite;
+}
+
+.join-energy-frame {
+  position: relative;
+  z-index: 1;
+  border-radius: 14px;
+  padding: 2px;
+  overflow: hidden;
+  background-color: var(--color-deep-border);
+  background-image: conic-gradient(
+    from var(--parallax-energy-angle),
+    rgba(54, 34, 104, 0.92) 0deg,
+    rgba(54, 34, 104, 0.92) 232deg,
+    rgba(84, 37, 184, 0.95) 280deg,
+    #914dff 326deg,
+    #cfb6ff 348deg,
+    #f6f1ff 355deg,
+    rgba(145, 77, 255, 0.85) 360deg
+  );
+  box-shadow: 0 20px 44px -16px rgba(0, 0, 0, 0.55);
+  animation: parallax-energy-orbit 4.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .join-energy-aura,
+  .join-energy-frame {
+    animation: none !important;
+  }
+
+  .join-energy-aura {
+    opacity: 0.2;
+  }
+
+  .join-energy-frame {
+    background-image: none;
+    background-color: var(--color-primary);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -35,8 +35,8 @@ export function ProjectorRevealView({
   return (
     <div className="animate-screen-in grid flex-1 gap-6 lg:grid-cols-[minmax(0,1fr)_390px] xl:grid-cols-[minmax(0,1fr)_440px] xl:gap-8">
       {/* Left: Question + Answer Reveal Distribution */}
-      <div className="flex flex-col gap-5 xl:gap-6">
-        <section className="rounded-2xl border border-deep-border bg-deep-elevated p-6 xl:p-8">
+      <div className="flex flex-col gap-4 xl:gap-5">
+        <section className="rounded-xl border border-deep-border bg-deep-elevated p-5 xl:p-7">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="inline-flex items-center gap-2 rounded-md border border-success-border/45 bg-success/20 px-3.5 py-1 text-xs font-semibold tracking-[0.1em] text-success-soft uppercase xl:text-sm">
               <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
@@ -76,16 +76,16 @@ export function ProjectorRevealView({
             return (
               <div
                 key={index}
-                className={`relative flex flex-col justify-center overflow-hidden rounded-xl border px-5 py-4 transition-all duration-300 xl:px-6 xl:py-5 ${
+                className={`relative flex flex-col justify-center overflow-hidden rounded-xl border px-5 py-3.5 transition-colors duration-300 xl:px-6 xl:py-4.5 ${
                   isCorrect
                     ? 'border-success-border bg-success/20 ring-2 ring-success-border/35'
-                    : 'border-deep-border bg-deep-elevated/65 opacity-70'
+                    : 'border-stage-border-muted bg-stage-surface'
                 }`}
               >
                 <div
                   aria-hidden="true"
-                  className={`pointer-events-none absolute inset-y-0 left-0 transition-[width] duration-500 ease-out ${
-                    isCorrect ? 'bg-success/30' : 'bg-lavender/10'
+                  className={`animate-bar-grow pointer-events-none absolute inset-y-0 left-0 transition-[width] duration-500 ease-out ${
+                    isCorrect ? 'bg-success/30' : 'bg-stage-muted'
                   }`}
                   style={{ width: `${percentage}%` }}
                 />
@@ -95,7 +95,7 @@ export function ProjectorRevealView({
                     className={`font-display flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-xl font-bold xl:h-12 xl:w-12 xl:text-2xl ${
                       isCorrect
                         ? 'bg-success text-ink-on-dark'
-                        : 'border border-deep-border bg-deep text-ink-on-dark-muted'
+                        : 'border border-stage-border-muted bg-deep text-stage-ink-dim'
                     }`}
                   >
                     {getOptionLetter(index)}
@@ -103,7 +103,7 @@ export function ProjectorRevealView({
 
                   <span
                     className={`min-w-0 flex-1 text-lg font-semibold leading-snug xl:text-2xl ${
-                      isCorrect ? 'text-ink-on-dark' : 'text-ink-on-dark-muted'
+                      isCorrect ? 'text-ink-on-dark' : 'text-stage-ink-dim'
                     }`}
                   >
                     {option}
@@ -130,6 +130,12 @@ export function ProjectorRevealView({
             );
           })}
         </section>
+
+        <p className="text-sm font-medium text-ink-on-dark-muted">
+          {question.index + 1 < sessionState.quiz.totalQuestions
+            ? 'Waiting for the host to start the next question…'
+            : 'Final results coming up next…'}
+        </p>
       </div>
 
       {/* Right: Live Standings side panel */}

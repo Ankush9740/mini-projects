@@ -33,6 +33,7 @@ export function ProjectorTimerRing({
     <div
       className="relative flex h-24 w-24 shrink-0 items-center justify-center sm:h-28 sm:w-28 xl:h-32 xl:w-32"
       role="timer"
+      aria-live="off"
       aria-label={expired ? 'Time expired' : `${secondsLeft} seconds remaining`}
     >
       <svg className="h-full w-full -rotate-90" viewBox="0 0 100 100" aria-hidden="true">

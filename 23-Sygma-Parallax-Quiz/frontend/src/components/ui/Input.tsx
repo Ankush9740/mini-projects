@@ -25,10 +25,10 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         id={inputId}
         aria-invalid={Boolean(error)}
         aria-describedby={describedBy}
-        className={`transition-press min-h-12 w-full rounded-lg border bg-card px-3.5 text-base text-ink placeholder:text-ink-secondary/60 disabled:bg-surface-muted disabled:opacity-70 ${
+        className={`transition-press min-h-12 w-full rounded-lg border bg-card px-3.5 text-base text-ink placeholder:text-ink-secondary/60 focus-visible:outline-none focus-visible:ring-2 disabled:bg-surface-muted disabled:opacity-70 ${
           error
-            ? 'border-danger bg-danger-soft/30 focus-visible:outline-danger'
-            : 'border-border-strong hover:border-primary/60 focus-visible:border-violet'
+            ? 'border-danger bg-danger-soft/30 focus-visible:border-danger focus-visible:ring-danger/30'
+            : 'border-border-strong hover:border-primary/60 focus-visible:border-violet focus-visible:ring-violet/35'
         } ${className}`}
         {...rest}
       />

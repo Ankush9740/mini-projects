@@ -35,8 +35,8 @@ export function ProjectorShell({
 
   return (
     <div className="parallax-stage-pattern flex min-h-dvh flex-col text-ink-on-dark">
-      {/* Minimal unobtrusive stage bar — zero host controls */}
-      <header className="w-full border-b border-deep-border/80 bg-deep/90 px-6 py-3.5 backdrop-blur-sm xl:px-10 xl:py-4">
+      {/* Minimal unobtrusive stage bar — solid dark surface, zero host controls */}
+      <header className="w-full border-b border-deep-border bg-deep px-6 py-3 xl:px-10 xl:py-3.5">
         <div className="mx-auto flex w-full max-w-[1680px] items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-4">
             <BrandMark size="md" />
@@ -90,7 +90,7 @@ export function ProjectorShell({
         </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-[1680px] flex-1 flex-col px-6 py-6 xl:px-10 xl:py-8">
+      <main className="mx-auto flex w-full max-w-[1680px] flex-1 flex-col px-6 py-5 xl:px-10 xl:py-6">
         {children}
       </main>
     </div>

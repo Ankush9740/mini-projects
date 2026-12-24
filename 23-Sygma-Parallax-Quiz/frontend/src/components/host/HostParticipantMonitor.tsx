@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { CheckCircle2, Clock, Users } from 'lucide-react';
 import { assignCharacterVariants } from '../../lib/characters';
 import type { PublicParticipantView, RoomPhase } from '../../types/protocol';
@@ -18,6 +18,7 @@ export function HostParticipantMonitor({
   maxParticipants,
 }: HostParticipantMonitorProps) {
   const [filter, setFilter] = useState<MonitorFilter>('all');
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const variants = useMemo(() => assignCharacterVariants(participants), [participants]);
 
@@ -100,15 +101,31 @@ export function HostParticipantMonitor({
           aria-label="Filter participants"
           className="mt-3 flex flex-wrap gap-1.5"
         >
-          {tabs.map((tab) => {
+          {tabs.map((tab, idx) => {
             const active = filter === tab.id;
+            const handleKey = (event: KeyboardEvent<HTMLButtonElement>) => {
+              if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+              event.preventDefault();
+              const delta = event.key === 'ArrowRight' ? 1 : -1;
+              const nextIdx = (idx + delta + tabs.length) % tabs.length;
+              const nextTab = tabs[nextIdx];
+              if (nextTab) {
+                setFilter(nextTab.id);
+                tabRefs.current[nextIdx]?.focus();
+              }
+            };
             return (
               <button
                 key={tab.id}
+                ref={(el) => {
+                  tabRefs.current[idx] = el;
+                }}
                 type="button"
                 role="tab"
                 aria-selected={active}
+                tabIndex={active ? 0 : -1}
                 onClick={() => setFilter(tab.id)}
+                onKeyDown={handleKey}
                 className={`transition-press inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-md border px-2.5 text-xs font-semibold ${
                   active
                     ? 'border-primary bg-primary text-ink-on-dark'
@@ -197,14 +214,16 @@ export function HostParticipantMonitor({
                     </div>
                   </div>
 
-                  <div className="shrink-0 text-right">
-                    <span className="tabular-nums font-mono text-sm font-bold text-primary">
-                      {participant.score}
-                    </span>
-                    <span className="block text-[10px] font-medium text-ink-secondary">
-                      <span className="tabular-nums font-mono">{participant.correctCount}</span> ok
-                    </span>
-                  </div>
+                  {phase !== 'lobby' && (
+                    <div className="shrink-0 text-right">
+                      <span className="tabular-nums font-mono text-sm font-bold text-primary">
+                        {participant.score}
+                      </span>
+                      <span className="block text-[10px] font-medium text-ink-secondary">
+                        <span className="tabular-nums font-mono">{participant.correctCount}</span> ok
+                      </span>
+                    </div>
+                  )}
                 </li>
               );
             })}

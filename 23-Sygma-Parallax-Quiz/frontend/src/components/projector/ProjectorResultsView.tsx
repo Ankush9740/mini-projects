@@ -17,11 +17,20 @@ export function ProjectorResultsView({
 
   const topThree = results.leaderboard.slice(0, 3);
   const rest = results.leaderboard.slice(3, 12);
+  const hiddenCount = Math.max(0, results.leaderboard.length - 12);
 
-  // Visual podium ordering: 2nd (left), 1st (center tallest), 3rd (right)
+  // Detect ties for 1st place so winner announcements remain strictly accurate.
+  const firstPlaceEntries = results.leaderboard.filter((entry) => entry.rank === 1);
   const first = topThree[0] ?? null;
   const second = topThree[1] ?? null;
   const third = topThree[2] ?? null;
+
+  const winnerHeadline =
+    firstPlaceEntries.length > 1
+      ? `Tie for 1st place — ${firstPlaceEntries.map((e) => e.displayName).join(' & ')}`
+      : first
+        ? `${first.displayName} wins`
+        : results.quizTitle;
 
   const renderPodiumColumn = (
     entry: LeaderboardEntry,
@@ -29,10 +38,10 @@ export function ProjectorResultsView({
   ) => {
     const heightClass =
       position === 1
-        ? 'min-h-[210px] xl:min-h-[250px] border-warning-border/60 bg-primary/35'
+        ? 'min-h-[172px] xl:min-h-[224px] border-warning-border/60 bg-primary/35'
         : position === 2
-          ? 'min-h-[168px] xl:min-h-[200px] border-ink-on-dark-muted/40 bg-deep-elevated'
-          : 'min-h-[136px] xl:min-h-[164px] border-lavender/45 bg-deep-elevated/85';
+          ? 'min-h-[138px] xl:min-h-[180px] border-ink-on-dark-muted/40 bg-deep-elevated'
+          : 'min-h-[112px] xl:min-h-[146px] border-lavender/45 bg-deep-elevated/85';
 
     const animationClass =
       position === 1
@@ -48,7 +57,7 @@ export function ProjectorResultsView({
           ? 'border-ink-on-dark-muted/50 bg-ink-on-dark/15 text-ink-on-dark'
           : 'border-lavender/50 bg-primary/40 text-lavender';
 
-    const avatarSize = position === 1 ? 104 : 84;
+    const avatarSize = position === 1 ? 92 : 76;
     const variantIndex = variantById.get(entry.participantId) ?? 0;
 
     return (
@@ -57,7 +66,7 @@ export function ProjectorResultsView({
         className={`${animationClass} flex flex-col items-center justify-end`}
       >
         <div
-          className={`mb-3 rounded-xl border p-1.5 ${
+          className={`mb-2.5 rounded-xl border p-1.5 ${
             position === 1 ? 'border-warning-border/70 bg-warning/15' : 'border-deep-border bg-deep-elevated'
           }`}
         >
@@ -65,6 +74,7 @@ export function ProjectorResultsView({
             characterId={entry.characterId}
             variantIndex={variantIndex}
             size={avatarSize}
+            priority
           />
         </div>
 
@@ -95,15 +105,15 @@ export function ProjectorResultsView({
   };
 
   return (
-    <div className="animate-screen-in flex flex-1 flex-col justify-between gap-8">
+    <div className="animate-screen-in flex flex-1 flex-col justify-between gap-6">
       {/* Winner header */}
       <section className="text-center">
         <p className="inline-flex items-center gap-2 rounded-md border border-warning-border/45 bg-warning/15 px-3.5 py-1 text-xs font-semibold tracking-[0.16em] text-warning-soft uppercase xl:text-sm">
           <Trophy className="h-4 w-4" aria-hidden="true" />
           Final Results
         </p>
-        <h1 className="mt-3 text-3xl font-bold tracking-tight text-ink-on-dark sm:text-4xl xl:text-5xl">
-          {first ? `${first.displayName} leads the board` : results.quizTitle}
+        <h1 className="mt-2.5 text-3xl font-bold tracking-tight text-ink-on-dark sm:text-4xl xl:text-5xl">
+          {winnerHeadline}
         </h1>
         <p className="mt-2 text-sm text-ink-on-dark-muted xl:text-base">
           {results.quizTitle} ·{' '}
@@ -129,7 +139,7 @@ export function ProjectorResultsView({
           {third ? renderPodiumColumn(third, 3) : <div className="hidden sm:block" />}
         </section>
       ) : (
-        <section className="rounded-2xl border border-deep-border bg-deep-elevated p-12 text-center">
+        <section className="rounded-xl border border-deep-border bg-deep-elevated p-12 text-center">
           <Award className="mx-auto h-10 w-10 text-lavender" aria-hidden="true" />
           <p className="mt-3 text-xl font-bold text-ink-on-dark">Session complete</p>
           <p className="mt-1 text-sm text-ink-on-dark-muted">No participants recorded scores.</p>
@@ -138,7 +148,7 @@ export function ProjectorResultsView({
 
       {/* Remaining standings */}
       {rest.length > 0 && (
-        <section aria-label="Additional rankings" className="mx-auto w-full max-w-5xl">
+        <section aria-label="Additional rankings" className="mx-auto w-full max-w-5xl space-y-2.5">
           <ol className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             {rest.map((entry) => (
               <li
@@ -167,6 +177,12 @@ export function ProjectorResultsView({
               </li>
             ))}
           </ol>
+          {hiddenCount > 0 && (
+            <p className="text-center text-xs font-medium text-ink-on-dark-muted">
+              +<span className="tabular-nums font-mono font-semibold text-ink-on-dark">{hiddenCount}</span>{' '}
+              more participant{hiddenCount === 1 ? '' : 's'} ranked
+            </p>
+          )}
         </section>
       )}
 

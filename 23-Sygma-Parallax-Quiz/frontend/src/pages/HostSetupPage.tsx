@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AlertCircle, ArrowRight, Check, Clock, FileText, Loader2, RefreshCw } from 'lucide-react';
+import { AlertCircle, ArrowRight, Check, Clock, FileText, RefreshCw } from 'lucide-react';
 import { HostShell } from '../components/host/HostShell';
 import { Button } from '../components/ui/Button';
+import { PageErrorCard, PageLoadingCard } from '../components/ui/PageStateCard';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { parallaxApi } from '../lib/api/client';
 import { saveHostSession } from '../lib/storage';
@@ -44,8 +45,14 @@ export function HostSetupPage() {
   };
 
   useEffect(() => {
+    document.title = 'Host Setup — PARALLAX';
     loadQuizzes();
   }, []);
+
+  const showLocalhostQrHint =
+    typeof window !== 'undefined' &&
+    window.location.hostname === 'localhost' &&
+    !import.meta.env.VITE_PUBLIC_APP_URL?.trim();
 
   const selectedQuiz = useMemo(
     () => quizzes.find((q) => q.id === selectedQuizId) ?? null,
@@ -104,24 +111,18 @@ export function HostSetupPage() {
           </Button>
         </div>
 
-        {loading && (
-          <div className="flex flex-col items-center justify-center rounded-xl border border-border-subtle bg-card px-6 py-16 text-center">
-            <Loader2 className="h-7 w-7 animate-spin text-primary" aria-hidden="true" />
-            <p className="mt-3 text-sm font-medium text-ink-secondary">Loading available quizzes…</p>
-          </div>
-        )}
+        {loading && <PageLoadingCard message="Loading available quizzes…" />}
 
         {loadError && !loading && (
-          <div
-            role="alert"
-            className="rounded-xl border border-danger-border bg-danger-soft p-6 text-center"
-          >
-            <p className="text-sm font-bold text-danger">Unable to load quizzes</p>
-            <p className="mt-1 text-xs text-danger/90">{loadError}</p>
-            <Button className="mt-4" variant="secondary" onClick={loadQuizzes}>
-              Try again
-            </Button>
-          </div>
+          <PageErrorCard
+            title="Unable to load quizzes"
+            message={loadError}
+            action={
+              <Button variant="secondary" onClick={loadQuizzes}>
+                Try again
+              </Button>
+            }
+          />
         )}
 
         {!loading && !loadError && quizzes.length === 0 && (
@@ -132,6 +133,16 @@ export function HostSetupPage() {
               Add a valid Quizloom portable JSON v1 file to{' '}
               <span className="font-semibold text-ink">backend/quizzes/</span> and refresh.
             </p>
+          </div>
+        )}
+
+        {showLocalhostQrHint && (
+          <div className="flex items-start gap-2.5 rounded-lg border border-warning-border bg-warning-soft px-4 py-3 text-xs font-medium text-warning">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>
+              Running on <span className="font-semibold">localhost</span> without{' '}
+              <span className="font-semibold">VITE_PUBLIC_APP_URL</span>. Phones scanning the lobby QR code need a LAN IP or public domain to reach this server.
+            </span>
           </div>
         )}
 

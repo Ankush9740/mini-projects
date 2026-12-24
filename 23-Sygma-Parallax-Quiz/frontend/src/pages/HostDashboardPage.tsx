@@ -1,11 +1,13 @@
+import { useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Loader2, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { HostLiveView } from '../components/host/HostLiveView';
 import { HostLobbyView } from '../components/host/HostLobbyView';
 import { HostResultsView } from '../components/host/HostResultsView';
 import { HostShell } from '../components/host/HostShell';
 import { Button } from '../components/ui/Button';
 import { ConnectionBanner } from '../components/ui/ConnectionBanner';
+import { PageErrorCard, PageLoadingCard } from '../components/ui/PageStateCard';
 import { useHostSession } from '../hooks/useHostSession';
 
 export function HostDashboardPage() {
@@ -31,6 +33,10 @@ export function HostDashboardPage() {
     retryConnection,
     clearFeedback,
   } = useHostSession(roomCode);
+
+  useEffect(() => {
+    document.title = roomCode ? `Host #${roomCode} — PARALLAX` : 'Host Control — PARALLAX';
+  }, [roomCode]);
 
   const openProjector = () => {
     if (!roomCode) return;
@@ -81,23 +87,14 @@ export function HostDashboardPage() {
           </div>
         )}
 
-        {loading && !sessionState && (
-          <div className="flex flex-col items-center justify-center rounded-xl border border-border-subtle bg-card px-6 py-16 text-center">
-            <Loader2 className="h-7 w-7 animate-spin text-primary" aria-hidden="true" />
-            <p className="mt-3 text-sm font-medium text-ink-secondary">Loading host session…</p>
-          </div>
-        )}
+        {loading && !sessionState && <PageLoadingCard message="Loading host session…" />}
 
         {(error || missingSession) && !loading && (
-          <div role="alert" className="rounded-xl border border-danger-border bg-card p-6 text-center">
-            <h1 className="text-lg font-bold text-ink">Host session unavailable</h1>
-            <p className="mt-1.5 text-sm text-ink-secondary">
-              {error ?? 'No active host control session found for this room in this browser tab.'}
-            </p>
-            <Button className="mt-5" onClick={() => navigate('/host')}>
-              Back to quiz setup
-            </Button>
-          </div>
+          <PageErrorCard
+            title="Host session unavailable"
+            message={error ?? 'No active host control session found for this room in this browser tab.'}
+            action={<Button onClick={() => navigate('/host')}>Back to quiz setup</Button>}
+          />
         )}
 
         {sessionState && sessionState.phase === 'lobby' && (
@@ -131,12 +128,7 @@ export function HostDashboardPage() {
               onOpenProjector={openProjector}
             />
           ) : (
-            <div className="flex flex-col items-center justify-center rounded-xl border border-border-subtle bg-card px-6 py-16 text-center">
-              <Loader2 className="h-7 w-7 animate-spin text-primary" aria-hidden="true" />
-              <p className="mt-3 text-sm font-medium text-ink-secondary">
-                Loading final session results…
-              </p>
-            </div>
+            <PageLoadingCard message="Loading final session results…" />
           )
         )}
       </div>

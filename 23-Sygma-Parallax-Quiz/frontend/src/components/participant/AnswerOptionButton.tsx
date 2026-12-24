@@ -76,12 +76,13 @@ export function AnswerOptionButton({
       disabled={disabled}
       onClick={() => onSelect(index)}
       aria-pressed={state === 'selected' || state === 'submitted'}
-      className={`transition-select relative flex min-h-[60px] w-full items-center gap-3 overflow-hidden rounded-xl border px-3.5 py-3 text-left sm:min-h-[68px] sm:px-4 ${containerClasses[state]}`}
+      aria-keyshortcuts={index >= 0 && index <= 3 ? `${index + 1} ${label}` : undefined}
+      className={`transition-select relative flex min-h-[64px] w-full items-center gap-3.5 overflow-hidden rounded-xl border px-4 py-3.5 text-left md:min-h-[84px] md:px-5 ${containerClasses[state]}`}
     >
       {isRevealed && percentage !== undefined && (
         <span
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-y-0 left-0 transition-[width] duration-300 ease-out ${barBg}`}
+          className={`animate-bar-grow pointer-events-none absolute inset-y-0 left-0 transition-[width] duration-300 ease-out ${barBg}`}
           style={{ width: `${percentage}%` }}
         />
       )}

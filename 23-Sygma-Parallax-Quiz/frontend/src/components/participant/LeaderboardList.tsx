@@ -1,3 +1,5 @@
+import { useEffect, useRef } from 'react';
+import { ArrowDown, ArrowUp } from 'lucide-react';
 import type { LeaderboardEntry } from '../../types/protocol';
 import { CharacterAvatar } from './CharacterAvatar';
 
@@ -21,6 +23,25 @@ export function LeaderboardList({
   compact = false,
   variantById,
 }: LeaderboardListProps) {
+  const prevRanksRef = useRef<Map<string, number>>(new Map());
+
+  // Compute rank deltas relative to the previous snapshot rendered by this list.
+  const rankDeltas = new Map<string, number>();
+  for (const entry of entries) {
+    const previousRank = prevRanksRef.current.get(entry.participantId);
+    if (previousRank !== undefined && previousRank !== entry.rank) {
+      rankDeltas.set(entry.participantId, previousRank - entry.rank);
+    }
+  }
+
+  useEffect(() => {
+    const nextRanks = new Map<string, number>();
+    for (const entry of entries) {
+      nextRanks.set(entry.participantId, entry.rank);
+    }
+    prevRanksRef.current = nextRanks;
+  }, [entries]);
+
   if (entries.length === 0) {
     return (
       <p className="rounded-lg border border-border-subtle bg-surface-muted px-4 py-6 text-center text-sm text-ink-secondary">
@@ -31,8 +52,9 @@ export function LeaderboardList({
 
   return (
     <ol className="space-y-2" aria-label="Leaderboard rankings">
-      {entries.map((entry) => {
+      {entries.map((entry, index) => {
         const isSelf = entry.participantId === currentParticipantId;
+        const delta = rankDeltas.get(entry.participantId) ?? 0;
         const avgSeconds =
           entry.correctCount > 0
             ? (entry.totalCorrectResponseTimeMs / 1000).toFixed(1)
@@ -41,10 +63,13 @@ export function LeaderboardList({
         return (
           <li
             key={entry.participantId}
-            className={`transition-rank flex items-center gap-3 rounded-xl border px-3 py-2.5 sm:px-4 ${
+            style={{ animationDelay: `${Math.min(index, 8) * 30}ms` }}
+            className={`animate-row-in transition-rank flex items-center gap-3 rounded-xl border px-3 py-2.5 sm:px-4 ${
               isSelf
                 ? 'border-violet bg-lavender-soft ring-2 ring-violet/25'
-                : 'border-border-subtle bg-card'
+                : delta > 0
+                  ? 'border-success-border/70 bg-success-soft/25'
+                  : 'border-border-subtle bg-card'
             }`}
           >
             <span
@@ -62,13 +87,35 @@ export function LeaderboardList({
             />
 
             <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5">
                 <span className="truncate text-sm font-bold text-ink">
                   {entry.displayName}
                 </span>
                 {isSelf && (
                   <span className="shrink-0 rounded bg-primary px-1.5 py-0.5 font-sans text-[10px] font-bold text-ink-on-dark uppercase">
                     You
+                  </span>
+                )}
+                {delta !== 0 && (
+                  <span
+                    aria-label={delta > 0 ? `Moved up ${delta}` : `Moved down ${Math.abs(delta)}`}
+                    className={`inline-flex shrink-0 items-center gap-0.5 rounded px-1 py-0.5 font-mono text-[10px] font-bold tabular-nums ${
+                      delta > 0
+                        ? 'bg-success-soft text-success'
+                        : 'bg-danger-soft text-danger'
+                    }`}
+                  >
+                    {delta > 0 ? (
+                      <>
+                        <ArrowUp className="h-2.5 w-2.5" aria-hidden="true" />
+                        {delta}
+                      </>
+                    ) : (
+                      <>
+                        <ArrowDown className="h-2.5 w-2.5" aria-hidden="true" />
+                        {Math.abs(delta)}
+                      </>
+                    )}
                   </span>
                 )}
               </div>

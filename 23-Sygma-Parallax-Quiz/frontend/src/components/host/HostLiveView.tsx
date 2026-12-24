@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowRight,
   Check,
@@ -51,6 +51,18 @@ export function HostLiveView({
     isQuestion,
   );
 
+  // Allow Escape to cancel inline Finish Quiz confirmation.
+  useEffect(() => {
+    if (!confirmFinish) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setConfirmFinish(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [confirmFinish]);
+
   const connectedCount = sessionState.participants.filter((p) => p.connected).length;
   const submittedCount = sessionState.answeredCount;
   const waitingCount = Math.max(0, sessionState.participantCount - submittedCount);
@@ -86,7 +98,34 @@ export function HostLiveView({
 
         {/* Active question card */}
         {activeQuestion && (
-          <section className="animate-screen-in space-y-5 rounded-xl border border-border-subtle bg-card p-5 sm:p-6">
+          <section
+            key={activeQuestion.index}
+            className="animate-screen-in space-y-5 rounded-xl border border-border-subtle bg-card p-5 sm:p-6"
+          >
+            {/* Question progress overview */}
+            <div
+              aria-label={`Progress: question ${activeQuestion.index + 1} of ${sessionState.quiz.totalQuestions}`}
+              className="flex flex-wrap items-center gap-1.5"
+            >
+              {Array.from({ length: sessionState.quiz.totalQuestions }, (_, idx) => {
+                const isCurrent = idx === activeQuestion.index;
+                const isPast = idx < activeQuestion.index;
+                return (
+                  <span
+                    key={idx}
+                    className={`tabular-nums inline-flex h-6 min-w-6 items-center justify-center rounded px-1.5 font-mono text-[11px] font-bold transition-colors ${
+                      isCurrent
+                        ? 'bg-primary text-ink-on-dark'
+                        : isPast
+                          ? 'bg-success-soft text-success'
+                          : 'bg-surface-muted text-ink-secondary'
+                    }`}
+                  >
+                    {idx + 1}
+                  </span>
+                );
+              })}
+            </div>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
                 <StatusBadge tone="primary">
@@ -231,25 +270,25 @@ export function HostLiveView({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
+              <Button
+                variant="dark-secondary"
+                size="md"
+                icon={<ExternalLink className="h-4 w-4 text-lavender" />}
                 onClick={onOpenProjector}
-                className="transition-press inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-deep-border bg-deep-elevated px-4 text-sm font-semibold text-ink-on-dark hover:border-lavender/60"
               >
-                <ExternalLink className="h-4 w-4 text-lavender" aria-hidden="true" />
                 Projector
-              </button>
+              </Button>
 
               {!confirmFinish ? (
-                <button
-                  type="button"
+                <Button
+                  variant="dark-danger"
+                  size="md"
                   disabled={pendingAction !== null}
+                  icon={<Flag className="h-4 w-4" />}
                   onClick={() => setConfirmFinish(true)}
-                  className="transition-press inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-danger-border/40 bg-danger/15 px-4 text-sm font-semibold text-danger-soft hover:bg-danger/25 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  <Flag className="h-4 w-4" aria-hidden="true" />
                   Finish quiz
-                </button>
+                </Button>
               ) : (
                 <div className="inline-flex items-center gap-2">
                   <Button
@@ -264,13 +303,13 @@ export function HostLiveView({
                   >
                     Confirm end
                   </Button>
-                  <button
-                    type="button"
+                  <Button
+                    variant="dark-ghost"
+                    size="md"
                     onClick={() => setConfirmFinish(false)}
-                    className="min-h-11 cursor-pointer rounded-lg border border-deep-border px-3 text-xs font-semibold text-ink-on-dark-muted hover:text-ink-on-dark"
                   >
                     Cancel
-                  </button>
+                  </Button>
                 </div>
               )}
             </div>

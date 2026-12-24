@@ -5,28 +5,36 @@ interface ParticipantShellProps {
   children: ReactNode;
   roomCode?: string;
   headerRight?: ReactNode;
-  maxWidth?: 'narrow' | 'medium' | 'wide';
+  maxWidth?: 'narrow' | 'medium' | 'wide' | 'desktop';
   compactHeader?: boolean;
 }
 
 const widthClasses = {
   narrow: 'max-w-md',
-  medium: 'max-w-2xl',
-  wide: 'max-w-5xl',
+  medium: 'max-w-3xl',
+  wide: 'max-w-[1380px]',
+  desktop: 'max-w-[1480px]',
 };
 
 export function ParticipantShell({
   children,
   roomCode,
   headerRight,
-  maxWidth = 'medium',
+  maxWidth = 'wide',
   compactHeader = false,
 }: ParticipantShellProps) {
   return (
     <div className="flex min-h-dvh flex-col bg-canvas text-ink">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink-on-dark"
+      >
+        Skip to main content
+      </a>
+
       <header className="parallax-stage-pattern border-b border-deep-border text-ink-on-dark">
         <div
-          className={`mx-auto flex w-full items-center justify-between gap-3 px-4 sm:px-6 ${
+          className={`mx-auto flex w-full items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 ${
             widthClasses[maxWidth]
           } ${compactHeader ? 'py-3' : 'py-4'}`}
         >
@@ -47,7 +55,10 @@ export function ParticipantShell({
       </header>
 
       <main
-        className={`animate-screen-in mx-auto flex w-full flex-1 flex-col px-4 py-6 sm:px-6 sm:py-8 ${widthClasses[maxWidth]}`}
+        id="main-content"
+        className={`animate-screen-in mx-auto flex w-full flex-1 flex-col px-4 sm:px-6 lg:px-8 ${
+          compactHeader ? 'py-4 lg:py-5' : 'py-6 lg:py-8'
+        } ${widthClasses[maxWidth]}`}
       >
         {children}
       </main>

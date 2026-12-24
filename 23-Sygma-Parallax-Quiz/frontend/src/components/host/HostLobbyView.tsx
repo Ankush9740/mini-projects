@@ -21,6 +21,7 @@ export function HostLobbyView({
   onOpenProjector,
 }: HostLobbyViewProps) {
   const [copiedField, setCopiedField] = useState<'code' | 'url' | null>(null);
+  const [copyError, setCopyError] = useState<string | null>(null);
 
   const joinUrl = useMemo(
     () => buildParticipantJoinUrl(sessionState.roomCode),
@@ -38,14 +39,27 @@ export function HostLobbyView({
   );
 
   async function copyText(value: string, field: 'code' | 'url') {
+    setCopyError(null);
     try {
-      await navigator.clipboard.writeText(value);
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(value);
+      } else {
+        const temp = document.createElement('textarea');
+        temp.value = value;
+        temp.style.position = 'fixed';
+        temp.style.opacity = '0';
+        document.body.appendChild(temp);
+        temp.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(temp);
+        if (!ok) throw new Error('Clipboard command failed');
+      }
       setCopiedField(field);
       window.setTimeout(() => {
         setCopiedField((prev) => (prev === field ? null : prev));
       }, 2000);
     } catch {
-      // Clipboard API unavailable in non-HTTPS contexts
+      setCopyError('Copy blocked by browser permissions — select and copy manually.');
     }
   }
 
@@ -86,32 +100,42 @@ export function HostLobbyView({
               </div>
 
               <div className="flex flex-wrap gap-2 pb-1.5">
-                <button
-                  type="button"
+                <Button
+                  variant="dark-secondary"
+                  size="sm"
+                  icon={
+                    copiedField === 'code' ? (
+                      <Check className="h-3.5 w-3.5 text-success-border" />
+                    ) : (
+                      <Copy className="h-3.5 w-3.5 text-lavender" />
+                    )
+                  }
                   onClick={() => void copyText(sessionState.roomCode, 'code')}
-                  className="transition-press inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-deep-border bg-deep-elevated px-3.5 text-xs font-semibold text-ink-on-dark hover:border-lavender/60"
                 >
-                  {copiedField === 'code' ? (
-                    <Check className="h-3.5 w-3.5 text-success-border" aria-hidden="true" />
-                  ) : (
-                    <Copy className="h-3.5 w-3.5 text-lavender" aria-hidden="true" />
-                  )}
                   {copiedField === 'code' ? 'Code copied' : 'Copy code'}
-                </button>
-                <button
-                  type="button"
+                </Button>
+                <Button
+                  variant="dark-secondary"
+                  size="sm"
+                  icon={
+                    copiedField === 'url' ? (
+                      <Check className="h-3.5 w-3.5 text-success-border" />
+                    ) : (
+                      <Copy className="h-3.5 w-3.5 text-lavender" />
+                    )
+                  }
                   onClick={() => void copyText(joinUrl, 'url')}
-                  className="transition-press inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-deep-border bg-deep-elevated px-3.5 text-xs font-semibold text-ink-on-dark hover:border-lavender/60"
                 >
-                  {copiedField === 'url' ? (
-                    <Check className="h-3.5 w-3.5 text-success-border" aria-hidden="true" />
-                  ) : (
-                    <Copy className="h-3.5 w-3.5 text-lavender" aria-hidden="true" />
-                  )}
                   {copiedField === 'url' ? 'Link copied' : 'Copy join URL'}
-                </button>
+                </Button>
               </div>
             </div>
+
+            {copyError && (
+              <p role="alert" className="text-xs font-medium text-warning-soft">
+                {copyError}
+              </p>
+            )}
 
             <p className="break-all text-xs text-ink-on-dark-muted">
               Join link: <span className="font-semibold text-ink-on-dark">{joinUrl}</span>
@@ -136,13 +160,19 @@ export function HostLobbyView({
           </div>
           <div>
             <p className="text-sm font-bold text-ink">
-              <span className="tabular-nums font-mono text-base text-primary">
+              <span
+                key={sessionState.participantCount}
+                className="animate-count-bump tabular-nums font-mono text-base text-primary"
+              >
                 {sessionState.participantCount}
               </span>{' '}
               / {sessionState.maxParticipants} joined
             </p>
             <p className="text-xs text-ink-secondary">
-              <span className="tabular-nums font-mono font-semibold text-ink">
+              <span
+                key={connectedCount}
+                className="animate-count-bump tabular-nums font-mono font-semibold text-ink"
+              >
                 {connectedCount}
               </span>{' '}
               currently connected
