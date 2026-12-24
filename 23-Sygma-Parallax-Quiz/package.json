@@ -1,0 +1,25 @@
+{
+  "name": "parallax",
+  "private": true,
+  "version": "0.1.0",
+  "description": "PARALLAX — Real-time quiz platform monorepo",
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "dev:frontend": "npm --workspace=frontend run dev",
+    "dev:backend": "npm --workspace=backend run dev",
+    "build:frontend": "npm --workspace=frontend run build",
+    "build:backend": "npm --workspace=backend run build",
+    "build": "npm run build:frontend && npm run build:backend",
+    "typecheck:frontend": "npm --workspace=frontend run typecheck",
+    "typecheck:backend": "npm --workspace=backend run typecheck",
+    "typecheck": "npm run typecheck:frontend && npm run typecheck:backend",
+    "preview:frontend": "npm --workspace=frontend run preview",
+    "start:backend": "npm --workspace=backend run start"
+  }
+}
