@@ -804,6 +804,40 @@ textarea {
   border-radius: 9999px;
 }
 
+/* Host Setup dark event-control console surfaces */
+.host-setup-console {
+  background:
+    radial-gradient(90% 80% at 85% 0%, rgba(145, 77, 255, 0.2) 0%, rgba(22, 13, 45, 0) 68%),
+    linear-gradient(165deg, rgba(38, 24, 78, 0.94) 0%, rgba(22, 13, 46, 0.96) 65%, rgba(26, 16, 54, 0.94) 100%);
+  border: 1px solid rgba(169, 136, 255, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(235, 224, 255, 0.14),
+    0 24px 56px -24px rgba(0, 0, 0, 0.78);
+}
+
+.host-quiz-card {
+  transition:
+    transform 170ms var(--ease-snappy),
+    background-color 170ms var(--ease-snappy),
+    border-color 170ms var(--ease-snappy),
+    box-shadow 190ms var(--ease-snappy);
+}
+
+.host-quiz-card:hover:not(:disabled):not([aria-pressed='true']) {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 28px -18px rgba(145, 77, 255, 0.55);
+}
+
+.host-quiz-card[aria-pressed='true'] {
+  box-shadow: 0 14px 34px -18px rgba(145, 77, 255, 0.62);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .host-quiz-card:hover:not(:disabled):not([aria-pressed='true']) {
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

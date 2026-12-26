@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AlertCircle, ArrowRight, Check, Clock, FileText, RefreshCw } from 'lucide-react';
-import { HostShell } from '../components/host/HostShell';
+import { AlertCircle, ArrowRight, FileText, RefreshCw } from 'lucide-react';
+import { BrandMark } from '../components/ui/BrandMark';
 import { Button } from '../components/ui/Button';
 import { PageErrorCard, PageLoadingCard } from '../components/ui/PageStateCard';
-import { StatusBadge } from '../components/ui/StatusBadge';
 import { parallaxApi } from '../lib/api/client';
 import { saveHostSession } from '../lib/storage';
 import type { QuizSummary } from '../types/protocol';
@@ -55,13 +54,13 @@ export function HostSetupPage() {
     !import.meta.env.VITE_PUBLIC_APP_URL?.trim();
 
   const selectedQuiz = useMemo(
-    () => quizzes.find((q) => q.id === selectedQuizId) ?? null,
+    () => quizzes.find((q) => q.id === selectedQuizId) ?? quizzes[0] ?? null,
     [quizzes, selectedQuizId],
   );
 
   async function handleCreateRoom() {
     if (!selectedQuiz) {
-      setCreateError('Select a valid quiz before creating a session.');
+      setCreateError('No valid quiz is available to host.');
       return;
     }
 
@@ -87,229 +86,209 @@ export function HostSetupPage() {
   }
 
   return (
-    <HostShell>
-      <div className="space-y-6 pb-8">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold tracking-[0.14em] text-primary uppercase">
-              Session Setup
-            </p>
-            <h1 className="mt-1 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-              Choose a quiz to host
-            </h1>
-            <p className="mt-1 text-sm text-ink-secondary">
-              Select a validated Quizloom v1 definition from the server to open a live room.
-            </p>
-          </div>
+    <div className="parallax-stage-pattern relative flex min-h-dvh flex-col bg-deep text-ink-on-dark">
+      <a
+        href="#host-main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink-on-dark"
+      >
+        Skip to main content
+      </a>
+
+      {/* Quiet radial top vignette */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[360px]"
+        style={{
+          background:
+            'radial-gradient(60% 100% at 50% 0%, rgba(84, 37, 184, 0.22) 0%, rgba(22, 13, 45, 0) 75%)',
+        }}
+      />
+
+      {/* 1. Compact Header */}
+      <header className="relative z-10 w-full border-b border-deep-border/70">
+        <div className="mx-auto flex w-full max-w-[1040px] items-center justify-between gap-4 px-5 py-4 sm:px-8">
+          <BrandMark compact />
+
           <Button
-            variant="secondary"
-            icon={<RefreshCw className="h-4 w-4" />}
+            variant="dark-ghost"
+            size="sm"
+            icon={<RefreshCw className="h-3.5 w-3.5" />}
             onClick={loadQuizzes}
             disabled={loading || creating}
           >
-            Refresh quizzes
+            Refresh
           </Button>
         </div>
+      </header>
 
-        {loading && <PageLoadingCard message="Loading available quizzes…" />}
+      <main
+        id="host-main"
+        className="relative z-10 mx-auto flex w-full max-w-[680px] flex-1 flex-col justify-center px-5 py-10 sm:px-8 sm:py-12"
+      >
+        {loading && <PageLoadingCard tone="dark" message="Loading quiz…" />}
 
         {loadError && !loading && (
           <PageErrorCard
-            title="Unable to load quizzes"
+            tone="dark"
+            title="Unable to load quiz"
             message={loadError}
             action={
-              <Button variant="secondary" onClick={loadQuizzes}>
+              <Button variant="dark-secondary" onClick={loadQuizzes}>
                 Try again
               </Button>
             }
           />
         )}
 
-        {!loading && !loadError && quizzes.length === 0 && (
-          <div className="rounded-xl border border-dashed border-border-strong bg-card px-6 py-14 text-center">
-            <FileText className="mx-auto h-8 w-8 text-ink-secondary" aria-hidden="true" />
-            <h2 className="mt-3 text-base font-bold text-ink">No valid quizzes found</h2>
-            <p className="mx-auto mt-1 max-w-md text-sm text-ink-secondary">
-              Add a valid Quizloom portable JSON v1 file to{' '}
-              <span className="font-semibold text-ink">backend/quizzes/</span> and refresh.
+        {!loading && !loadError && !selectedQuiz && (
+          <div className="rounded-xl border border-dashed border-deep-border bg-deep-elevated/40 px-6 py-16 text-center">
+            <FileText className="mx-auto h-7 w-7 text-lavender" aria-hidden="true" />
+            <h1 className="mt-3 text-lg font-bold text-ink-on-dark">No valid quiz found</h1>
+            <p className="mx-auto mt-1.5 max-w-md text-sm text-[#CFC4EB]">
+              Place a valid Quizloom portable JSON v1 file in{' '}
+              <span className="font-mono text-xs font-semibold text-ink-on-dark">
+                backend/quizzes/
+              </span>{' '}
+              and refresh.
             </p>
           </div>
         )}
 
-        {showLocalhostQrHint && (
-          <div className="flex items-start gap-2.5 rounded-lg border border-warning-border bg-warning-soft px-4 py-3 text-xs font-medium text-warning">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>
-              Running on <span className="font-semibold">localhost</span> without{' '}
-              <span className="font-semibold">VITE_PUBLIC_APP_URL</span>. Phones scanning the lobby QR code need a LAN IP or public domain to reach this server.
-            </span>
-          </div>
-        )}
+        {!loading && !loadError && selectedQuiz && (
+          <div className="space-y-6">
+            {/* Single-quiz launch panel */}
+            <section className="overflow-hidden rounded-xl border border-deep-border bg-[#1B1136]">
+              <div className="px-6 pt-7 pb-6 sm:px-8 sm:pt-8 sm:pb-7">
+                <p className="text-[11px] font-bold tracking-[0.18em] text-[#CDB7FF] uppercase">
+                  Host Quiz
+                </p>
 
-        {!loading && !loadError && quizzes.length > 0 && (
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
-            {/* Available quiz list */}
-            <section aria-label="Available quizzes" className="space-y-3">
-              {quizzes.map((quiz) => {
-                const isSelected = quiz.id === selectedQuizId;
-                return (
-                  <button
-                    key={quiz.id}
-                    type="button"
-                    aria-pressed={isSelected}
-                    disabled={creating}
-                    onClick={() => {
-                      setSelectedQuizId(quiz.id);
-                      if (createError) setCreateError(null);
-                    }}
-                    className={`transition-select w-full cursor-pointer rounded-xl border p-5 text-left disabled:cursor-not-allowed disabled:opacity-60 ${
-                      isSelected
-                        ? 'border-violet bg-lavender-soft ring-2 ring-violet/30'
-                        : 'border-border-subtle bg-card hover:border-primary/50 hover:bg-lavender-tint'
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0 flex-1">
-                        <h2 className="text-lg font-bold tracking-tight text-ink">
-                          {quiz.title}
-                        </h2>
-                        <p className="mt-1 text-sm leading-relaxed text-ink-secondary">
-                          {quiz.description || 'No description provided.'}
-                        </p>
-                      </div>
-                      <span
-                        aria-hidden="true"
-                        className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border ${
-                          isSelected
-                            ? 'border-primary bg-primary text-ink-on-dark'
-                            : 'border-border-strong bg-card'
-                        }`}
-                      >
-                        {isSelected && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
-                      </span>
-                    </div>
+                <h1 className="mt-2.5 text-2xl font-bold leading-tight tracking-[-0.02em] text-ink-on-dark sm:text-[32px]">
+                  {selectedQuiz.title}
+                </h1>
 
-                    <div className="mt-4 flex flex-wrap items-center gap-2">
-                      <StatusBadge tone={isSelected ? 'primary' : 'neutral'}>
-                        <span className="tabular-nums font-mono font-bold">
-                          {quiz.questionCount}
-                        </span>{' '}
-                        questions
-                      </StatusBadge>
-                      <StatusBadge tone="neutral">
-                        <span className="tabular-nums font-mono font-bold">
-                          {quiz.pointsPerCorrectAnswer}
-                        </span>{' '}
-                        pts / correct
-                      </StatusBadge>
-                      <StatusBadge tone="neutral" icon={<Clock className="h-3.5 w-3.5" />}>
-                        <span className="tabular-nums font-mono font-bold">
-                          {quiz.totalTimeSeconds}s
-                        </span>{' '}
-                        total
-                      </StatusBadge>
-                    </div>
-                  </button>
-                );
-              })}
+                {selectedQuiz.description && (
+                  <p className="mt-2.5 text-sm leading-relaxed text-[#CFC4EB] sm:text-[15px]">
+                    {selectedQuiz.description}
+                  </p>
+                )}
 
-              {invalidFiles.length > 0 && (
-                <div className="rounded-xl border border-warning-border bg-warning-soft p-4">
-                  <div className="flex items-center gap-2 text-xs font-bold text-warning">
-                    <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>
-                      Skipped{' '}
-                      <span className="tabular-nums font-mono">{invalidFiles.length}</span> invalid
-                      quiz file{invalidFiles.length === 1 ? '' : 's'}
-                    </span>
+                {/* Minimal native selector only if multiple quiz files exist on disk */}
+                {quizzes.length > 1 && (
+                  <div className="mt-5">
+                    <label
+                      htmlFor="quiz-select"
+                      className="mb-1.5 block text-[11px] font-semibold tracking-[0.12em] text-ink-on-dark-muted uppercase"
+                    >
+                      Quiz file
+                    </label>
+                    <select
+                      id="quiz-select"
+                      value={selectedQuiz.id}
+                      disabled={creating}
+                      onChange={(e) => {
+                        setSelectedQuizId(e.target.value);
+                        if (createError) setCreateError(null);
+                      }}
+                      className="min-h-11 w-full rounded-lg border border-deep-border bg-deep px-3.5 text-sm font-medium text-ink-on-dark focus-visible:outline-2 focus-visible:outline-lavender"
+                    >
+                      {quizzes.map((q) => (
+                        <option key={q.id} value={q.id}>
+                          {q.title}
+                        </option>
+                      ))}
+                    </select>
                   </div>
-                  <ul className="mt-2 space-y-1 text-xs text-warning/90">
-                    {invalidFiles.map((item) => (
-                      <li key={item.file}>
-                        <span className="font-semibold">{item.file}</span>: {item.reason}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+                )}
+
+                {/* Actual backend metadata */}
+                <dl className="mt-6 grid grid-cols-3 divide-x divide-deep-border/80 border-t border-deep-border/80 pt-5">
+                  <div className="pr-4">
+                    <dt className="text-[10px] font-semibold tracking-[0.14em] text-ink-on-dark-muted/80 uppercase">
+                      Questions
+                    </dt>
+                    <dd className="mt-1 tabular-nums font-mono text-2xl font-bold text-ink-on-dark">
+                      {selectedQuiz.questionCount}
+                    </dd>
+                  </div>
+                  <div className="px-4">
+                    <dt className="text-[10px] font-semibold tracking-[0.14em] text-ink-on-dark-muted/80 uppercase">
+                      Points each
+                    </dt>
+                    <dd className="mt-1 tabular-nums font-mono text-2xl font-bold text-lavender">
+                      {selectedQuiz.pointsPerCorrectAnswer}
+                    </dd>
+                  </div>
+                  <div className="pl-4">
+                    <dt className="text-[10px] font-semibold tracking-[0.14em] text-ink-on-dark-muted/80 uppercase">
+                      Total time
+                    </dt>
+                    <dd className="mt-1 tabular-nums font-mono text-2xl font-bold text-ink-on-dark">
+                      {selectedQuiz.totalTimeSeconds}s
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+
+              {/* Single clear primary action */}
+              <div className="border-t border-deep-border bg-deep/75 px-6 py-5 sm:px-8">
+                {createError && (
+                  <p role="alert" className="mb-3 text-xs font-medium text-[#FCA5A5]">
+                    {createError}
+                  </p>
+                )}
+
+                <Button
+                  size="lg"
+                  fullWidth
+                  loading={creating}
+                  disabled={creating}
+                  icon={<ArrowRight className="h-4 w-4" />}
+                  onClick={() => void handleCreateRoom()}
+                  className="min-h-[52px] text-sm font-bold tracking-[0.06em] uppercase"
+                >
+                  {creating ? 'Creating room…' : 'CREATE ROOM'}
+                </Button>
+              </div>
             </section>
 
-            {/* Selected quiz preview & Create Room CTA */}
-            <aside className="rounded-xl border border-deep-border bg-deep p-5 text-ink-on-dark lg:sticky lg:top-6 sm:p-6">
-              <p className="text-[11px] font-semibold tracking-[0.14em] text-lavender uppercase">
-                Selected quiz
+            {/* Operational notices (shown only when applicable) */}
+            {showLocalhostQrHint && (
+              <p className="flex items-start gap-2 text-xs text-[#FDE68A]/85">
+                <AlertCircle
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FBBF24]"
+                  aria-hidden="true"
+                />
+                <span>
+                  Running on <span className="font-semibold text-ink-on-dark">localhost</span>{' '}
+                  without{' '}
+                  <span className="font-mono font-semibold text-ink-on-dark">
+                    VITE_PUBLIC_APP_URL
+                  </span>
+                  . Phones scanning the lobby QR code need a LAN IP or public domain.
+                </span>
               </p>
+            )}
 
-              {selectedQuiz ? (
-                <div className="mt-3 space-y-5">
-                  <div>
-                    <h2 className="text-xl font-bold text-ink-on-dark">{selectedQuiz.title}</h2>
-                    <p className="mt-1.5 text-sm leading-relaxed text-ink-on-dark-muted">
-                      {selectedQuiz.description || 'No description provided.'}
-                    </p>
-                  </div>
-
-                  <dl className="grid grid-cols-3 gap-2.5 border-y border-deep-border py-4">
-                    <div>
-                      <dt className="text-[10px] font-semibold tracking-[0.12em] text-lavender uppercase">
-                        Questions
-                      </dt>
-                      <dd className="tabular-nums mt-1 font-mono text-lg font-bold text-ink-on-dark">
-                        {selectedQuiz.questionCount}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt className="text-[10px] font-semibold tracking-[0.12em] text-lavender uppercase">
-                        Points
-                      </dt>
-                      <dd className="tabular-nums mt-1 font-mono text-lg font-bold text-ink-on-dark">
-                        {selectedQuiz.pointsPerCorrectAnswer}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt className="text-[10px] font-semibold tracking-[0.12em] text-lavender uppercase">
-                        Duration
-                      </dt>
-                      <dd className="tabular-nums mt-1 font-mono text-lg font-bold text-ink-on-dark">
-                        {selectedQuiz.totalTimeSeconds}s
-                      </dd>
-                    </div>
-                  </dl>
-
-                  <p className="text-xs leading-relaxed text-ink-on-dark-muted">
-                    Creating a room generates a unique 6-digit code and opens your live host lobby.
-                  </p>
-                </div>
-              ) : (
-                <p className="mt-3 text-sm text-ink-on-dark-muted">
-                  Select a quiz from the list to preview its details.
+            {invalidFiles.length > 0 && (
+              <div className="rounded-lg border border-[#FBBF24]/25 bg-[#3A2408]/45 px-4 py-3 text-xs text-[#FDE68A]/90">
+                <p className="font-semibold">
+                  Skipped <span className="tabular-nums font-mono">{invalidFiles.length}</span>{' '}
+                  invalid quiz file{invalidFiles.length === 1 ? '' : 's'}
                 </p>
-              )}
-
-              {createError && (
-                <div
-                  role="alert"
-                  className="mt-4 rounded-lg border border-danger-border/50 bg-danger/20 px-3.5 py-2.5 text-xs font-medium text-danger-soft"
-                >
-                  {createError}
-                </div>
-              )}
-
-              <Button
-                size="lg"
-                fullWidth
-                loading={creating}
-                disabled={!selectedQuiz || creating}
-                icon={<ArrowRight className="h-4 w-4" />}
-                onClick={() => void handleCreateRoom()}
-                className="mt-5"
-              >
-                {creating ? 'Creating room…' : 'Create live room'}
-              </Button>
-            </aside>
+                <ul className="mt-1.5 space-y-0.5 text-[#FDE68A]/80">
+                  {invalidFiles.map((item) => (
+                    <li key={item.file}>
+                      <span className="font-mono font-semibold text-ink-on-dark">{item.file}</span>:{' '}
+                      {item.reason}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
         )}
-      </div>
-    </HostShell>
+      </main>
+    </div>
   );
 }
