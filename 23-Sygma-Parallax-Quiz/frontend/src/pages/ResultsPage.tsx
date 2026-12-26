@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { ArrowRight, Trophy } from 'lucide-react';
-import { ParticipantShell } from '../app/ParticipantShell';
+import { ArrowRight, Crown } from 'lucide-react';
+import { CharacterBackdrop } from '../components/participant/CharacterBackdrop';
 import { CharacterAvatar } from '../components/participant/CharacterAvatar';
 import { LeaderboardList } from '../components/participant/LeaderboardList';
+import { BrandMark } from '../components/ui/BrandMark';
 import { Button } from '../components/ui/Button';
 import { PageErrorCard, PageLoadingCard } from '../components/ui/PageStateCard';
 import { ApiError, parallaxApi } from '../lib/api/client';
@@ -126,6 +127,13 @@ export function ResultsPage() {
     [participants],
   );
 
+  const winners = useMemo(
+    () => (results ? results.leaderboard.filter((entry) => entry.rank === 1) : []),
+    [results],
+  );
+  const primaryWinner = winners[0] ?? null;
+  const isTiedForFirst = winners.length > 1;
+
   const selfEntry =
     results && storedSession
       ? results.leaderboard.find((entry) => entry.participantId === storedSession.participantId)
@@ -136,18 +144,46 @@ export function ResultsPage() {
       ? results.leaderboard.filter((entry) => entry.rank === selfEntry.rank).length > 1
       : false;
 
-  const accuracy =
-    results && selfEntry && results.totalQuestions > 0
-      ? Math.round((selfEntry.correctCount / results.totalQuestions) * 100)
-      : 0;
+  const selfIsWinner = Boolean(selfEntry && selfEntry.rank === 1);
+  const featuredWinner =
+    isTiedForFirst && selfIsWinner && selfEntry ? selfEntry : primaryWinner;
 
   return (
-    <ParticipantShell roomCode={validRoomCode ?? undefined} maxWidth="wide" compactHeader>
-      <div className="space-y-6 pb-8">
-        {loading && <PageLoadingCard message="Loading final results…" />}
+    <div className="relative isolate flex min-h-dvh flex-col bg-deep text-ink-on-dark">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink-on-dark"
+      >
+        Skip to main content
+      </a>
+
+      <CharacterBackdrop />
+
+      {/* Minimal dark header aligned across all participant screens */}
+      <header className="relative z-10 w-full px-4 pt-3.5 pb-2.5 sm:px-6 lg:px-10 lg:pt-5">
+        <div className="mx-auto flex w-full max-w-[1360px] items-center justify-between gap-3">
+          <BrandMark compact />
+
+          {validRoomCode && (
+            <span
+              aria-label={`Room code ${validRoomCode}`}
+              className="tabular-nums rounded-md border border-lavender/25 bg-deep-elevated/90 px-2.5 py-1 font-mono text-xs font-semibold tracking-[0.08em] text-ink-on-dark"
+            >
+              #{validRoomCode}
+            </span>
+          )}
+        </div>
+      </header>
+
+      <main
+        id="main-content"
+        className="relative z-10 mx-auto flex w-full max-w-[1360px] flex-1 flex-col justify-center px-4 py-4 sm:px-6 lg:px-10 lg:py-6"
+      >
+        {loading && <PageLoadingCard tone="dark" message="Loading final results…" />}
 
         {error && !loading && (
           <PageErrorCard
+            tone="dark"
             title="Results unavailable"
             message={error}
             action={<Button onClick={() => navigate('/join')}>Join another room</Button>}
@@ -155,125 +191,194 @@ export function ResultsPage() {
         )}
 
         {results && !loading && (
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)] lg:items-start">
-            {/* Left sticky column: Personal summary */}
-            <div className="space-y-4 lg:sticky lg:top-6">
-              <section className="parallax-stage-pattern rounded-xl border border-deep-border p-5 text-ink-on-dark sm:p-6">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.14em] text-lavender uppercase">
-                    <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
-                    Final Results
-                  </span>
-                  <span className="text-xs text-ink-on-dark-muted">
-                    <span className="tabular-nums font-mono font-semibold text-ink-on-dark">
-                      {results.totalParticipants}
-                    </span>{' '}
-                    players
-                  </span>
-                </div>
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)] lg:items-start xl:grid-cols-[minmax(0,450px)_minmax(0,1fr)] xl:gap-8">
+            {/* Left column: Winner centerpiece + participant final summary */}
+            <div className="space-y-4">
+              <section className="results-winner-surface animate-enter-up relative overflow-hidden rounded-2xl p-6 text-center">
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-3 left-3 h-2.5 w-2.5 border-t border-l border-lavender/35"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-3 right-3 h-2.5 w-2.5 border-t border-r border-lavender/35"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-3 left-3 h-2.5 w-2.5 border-b border-l border-lavender/25"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute right-3 bottom-3 h-2.5 w-2.5 border-r border-b border-lavender/25"
+                />
 
-                <h1 className="mt-2 text-2xl font-bold tracking-tight text-ink-on-dark">
+                <p className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-[0.2em] text-[#CDB7FF] uppercase">
+                  <Crown className="h-3.5 w-3.5 text-[#FDE68A]" aria-hidden="true" />
+                  {isTiedForFirst ? 'Co-winners' : 'Winner'}
+                </p>
+
+                <h1 className="mt-1.5 text-balance text-xl font-bold tracking-tight text-ink-on-dark sm:text-2xl">
                   {results.quizTitle}
                 </h1>
 
-                {selfEntry ? (
-                  <>
-                    <div className="mt-5 flex items-center gap-4 rounded-xl border border-deep-border bg-deep-elevated p-4">
-                      <CharacterAvatar
-                        characterId={selfEntry.characterId}
-                        variantIndex={variantById.get(selfEntry.participantId) ?? 0}
-                        size={68}
-                        priority
+                {featuredWinner ? (
+                  <div className="mt-6 flex flex-col items-center">
+                    <div className="relative">
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -inset-4 rounded-full opacity-55 blur-xl"
+                        style={{
+                          background:
+                            'radial-gradient(circle, rgba(145, 77, 255, 0.5) 0%, rgba(251, 191, 36, 0.16) 52%, transparent 76%)',
+                        }}
                       />
-                      <div className="min-w-0 flex-1">
-                        <p className="text-[11px] font-semibold tracking-[0.1em] text-lavender uppercase">
-                          {tiedWithSelf
-                            ? `Tied for rank #${selfEntry.rank}`
-                            : `Finished rank #${selfEntry.rank}`}
-                        </p>
-                        <p className="font-display truncate text-xl font-bold text-ink-on-dark">
-                          {selfEntry.displayName}
-                        </p>
-                        <p className="mt-0.5 text-xs text-ink-on-dark-muted">
-                          <span className="tabular-nums font-mono font-semibold text-ink-on-dark">
-                            {selfEntry.correctCount}
-                          </span>{' '}
-                          of{' '}
-                          <span className="tabular-nums font-mono font-semibold text-ink-on-dark">
-                            {results.totalQuestions}
-                          </span>{' '}
-                          correct
-                        </p>
-                      </div>
-                      <div className="text-right">
-                        <p className="tabular-nums font-mono text-3xl font-bold text-ink-on-dark">
-                          {selfEntry.score}
-                        </p>
-                        <p className="text-[10px] font-semibold tracking-[0.12em] text-lavender uppercase">
-                          Points
-                        </p>
+                      <div className="animate-pop-in relative rounded-2xl border border-[#FDE68A]/45 bg-deep p-1.5 shadow-[0_18px_40px_-14px_rgba(0,0,0,0.75)]">
+                        <CharacterAvatar
+                          characterId={featuredWinner.characterId}
+                          variantIndex={variantById.get(featuredWinner.participantId) ?? 0}
+                          size={108}
+                          priority
+                          className="rounded-xl"
+                        />
                       </div>
                     </div>
 
-                    <div className="mt-4 grid grid-cols-3 gap-2.5">
-                      <div className="rounded-lg border border-deep-border bg-deep-elevated/80 px-3 py-2.5 text-center">
-                        <p className="tabular-nums font-mono text-lg font-bold text-ink-on-dark">
-                          #{selfEntry.rank}
-                        </p>
-                        <p className="text-[11px] text-ink-on-dark-muted">Rank</p>
-                      </div>
-                      <div className="rounded-lg border border-deep-border bg-deep-elevated/80 px-3 py-2.5 text-center">
-                        <p className="tabular-nums font-mono text-lg font-bold text-ink-on-dark">
-                          {selfEntry.correctCount}/{results.totalQuestions}
-                        </p>
-                        <p className="text-[11px] text-ink-on-dark-muted">Correct</p>
-                      </div>
-                      <div className="rounded-lg border border-deep-border bg-deep-elevated/80 px-3 py-2.5 text-center">
-                        <p className="tabular-nums font-mono text-lg font-bold text-ink-on-dark">
-                          {accuracy}%
-                        </p>
-                        <p className="text-[11px] text-ink-on-dark-muted">Accuracy</p>
-                      </div>
+                    <div className="mt-4 flex max-w-full items-center justify-center gap-2">
+                      <p className="font-display truncate text-2xl font-bold tracking-tight text-ink-on-dark sm:text-[26px]">
+                        {featuredWinner.displayName}
+                      </p>
+                      {selfIsWinner && (
+                        <span className="shrink-0 rounded bg-violet px-1.5 py-0.5 font-sans text-[10px] font-bold text-ink-on-dark uppercase">
+                          You
+                        </span>
+                      )}
                     </div>
-                  </>
+
+                    {isTiedForFirst && (
+                      <p className="mt-1 text-xs font-medium text-[#CFC4EB]">
+                        Tied across{' '}
+                        <span className="tabular-nums font-mono font-semibold text-ink-on-dark">
+                          {winners.length}
+                        </span>{' '}
+                        players
+                      </p>
+                    )}
+
+                    <p className="mt-2 tabular-nums font-mono text-2xl font-bold text-[#FDE68A]">
+                      {featuredWinner.score}
+                      <span className="ml-1.5 font-sans text-xs font-semibold tracking-[0.12em] text-ink-on-dark-muted uppercase">
+                        pts
+                      </span>
+                    </p>
+                  </div>
                 ) : (
-                  <p className="mt-3 text-sm text-ink-on-dark-muted">
-                    Quiz complete. Final rankings are displayed beside this summary.
-                  </p>
+                  <p className="mt-5 text-sm text-ink-on-dark-muted">No rankings recorded.</p>
+                )}
+
+                {/* Concise personal summary: rank, score, total participants (zero derived stats) */}
+                {selfEntry && (
+                  <div className="mt-6 border-t border-lavender/15 pt-5">
+                    {!selfIsWinner && (
+                      <div className="mb-4 flex items-center justify-center gap-3">
+                        <CharacterAvatar
+                          characterId={selfEntry.characterId}
+                          variantIndex={variantById.get(selfEntry.participantId) ?? 0}
+                          size={44}
+                        />
+                        <div className="min-w-0 text-left">
+                          <p className="text-[11px] font-semibold tracking-[0.12em] text-lavender uppercase">
+                            {tiedWithSelf ? `Your result · tied` : 'Your result'}
+                          </p>
+                          <p className="font-display truncate text-base font-bold text-ink-on-dark">
+                            {selfEntry.displayName}
+                          </p>
+                        </div>
+                      </div>
+                    )}
+
+                    <dl className="grid grid-cols-3 divide-x divide-lavender/15">
+                      <div className="px-2">
+                        <dt className="text-[10px] font-semibold tracking-[0.14em] text-ink-on-dark-muted/80 uppercase">
+                          Rank
+                        </dt>
+                        <dd className="mt-1 tabular-nums font-mono text-2xl font-bold text-ink-on-dark">
+                          #{selfEntry.rank}
+                        </dd>
+                      </div>
+                      <div className="px-2">
+                        <dt className="text-[10px] font-semibold tracking-[0.14em] text-ink-on-dark-muted/80 uppercase">
+                          Score
+                        </dt>
+                        <dd className="mt-1 tabular-nums font-mono text-2xl font-bold text-lavender">
+                          {selfEntry.score}
+                        </dd>
+                      </div>
+                      <div className="px-2">
+                        <dt className="text-[10px] font-semibold tracking-[0.14em] text-ink-on-dark-muted/80 uppercase">
+                          Players
+                        </dt>
+                        <dd className="mt-1 tabular-nums font-mono text-2xl font-bold text-ink-on-dark">
+                          {results.totalParticipants}
+                        </dd>
+                      </div>
+                    </dl>
+                  </div>
+                )}
+
+                {!selfEntry && (
+                  <div className="mt-6 border-t border-lavender/15 pt-4">
+                    <p className="text-xs font-medium text-ink-on-dark-muted">
+                      <span className="tabular-nums font-mono font-semibold text-ink-on-dark">
+                        {results.totalParticipants}
+                      </span>{' '}
+                      total players
+                    </p>
+                  </div>
                 )}
               </section>
 
               <Button
                 size="lg"
-                variant="secondary"
+                variant="dark-secondary"
                 fullWidth
                 icon={<ArrowRight className="h-4 w-4" />}
                 onClick={() => navigate('/join')}
+                className="animate-enter-up"
+                style={{ animationDelay: '100ms' }}
               >
                 Join another room
               </Button>
             </div>
 
             {/* Right column: Full final leaderboard */}
-            <section className="rounded-xl border border-border-subtle bg-card p-5 sm:p-6">
-              <div className="mb-4 flex items-center justify-between gap-2 border-b border-border-subtle pb-3.5">
-                <h2 className="text-base font-bold text-ink">Final leaderboard</h2>
-                <span className="text-xs text-ink-secondary">
-                  <span className="tabular-nums font-mono font-semibold text-ink">
+            <section
+              className="results-panel-surface animate-enter-up flex flex-col rounded-2xl p-4 sm:p-5 lg:max-h-[calc(100dvh-132px)]"
+              style={{ animationDelay: '80ms' }}
+            >
+              <div className="mb-3.5 flex items-center justify-between gap-2 border-b border-deep-border/75 pb-3">
+                <h2 className="text-sm font-bold tracking-wide text-ink-on-dark sm:text-base">
+                  Final leaderboard
+                </h2>
+                <span className="text-xs font-medium text-ink-on-dark-muted/85">
+                  <span className="tabular-nums font-mono font-semibold text-ink-on-dark">
                     {results.leaderboard.length}
                   </span>{' '}
                   ranked
                 </span>
               </div>
-              <LeaderboardList
-                entries={results.leaderboard}
-                currentParticipantId={storedSession?.participantId}
-                variantById={variantById}
-              />
+
+              <div className="results-scroll min-h-0 flex-1 overflow-y-auto pr-1">
+                <LeaderboardList
+                  entries={results.leaderboard}
+                  currentParticipantId={storedSession?.participantId}
+                  variantById={variantById}
+                  tone="dark"
+                />
+              </div>
             </section>
           </div>
         )}
-      </div>
-    </ParticipantShell>
+      </main>
+    </div>
   );
 }
