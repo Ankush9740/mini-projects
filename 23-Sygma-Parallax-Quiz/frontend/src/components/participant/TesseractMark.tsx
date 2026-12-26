@@ -72,11 +72,18 @@ const EDGE_STYLE: Record<Edge[2], { stroke: string; strokeWidth: number; opacity
   inner: { stroke: '#E4D7FF', strokeWidth: 1.65, opacity: 0.96 },
 };
 
+interface TesseractMarkProps {
+  /** Optional size classes; defaults to the full Join-page prominence. */
+  className?: string;
+}
+
 /**
  * Prominent, frameless 3D wireframe tesseract (hypercube) with smooth dual-axis rotation.
  * Uses direct SVG ref updates (zero React re-renders) and respects prefers-reduced-motion.
  */
-export function TesseractMark() {
+export function TesseractMark({
+  className = 'h-[68px] w-[68px] sm:h-[82px] sm:w-[82px] lg:h-[94px] lg:w-[94px]',
+}: TesseractMarkProps = {}) {
   const lineRefs = useRef<Array<SVGLineElement | null>>([]);
   const nodeRefs = useRef<Array<SVGCircleElement | null>>([]);
 
@@ -152,7 +159,7 @@ export function TesseractMark() {
   return (
     <div
       aria-hidden="true"
-      className="relative flex h-[68px] w-[68px] shrink-0 items-center justify-center sm:h-[82px] sm:w-[82px] lg:h-[94px] lg:w-[94px]"
+      className={`relative flex shrink-0 items-center justify-center ${className}`}
     >
       {/* Controlled ambient purple halo behind the wireframe */}
       <span

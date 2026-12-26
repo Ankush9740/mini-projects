@@ -11,10 +11,10 @@ interface ProjectorLeaderboardViewProps {
 }
 
 function getRankBadgeClasses(rank: number): string {
-  if (rank === 1) return 'border-warning-border bg-warning/25 text-warning-soft';
-  if (rank === 2) return 'border-ink-on-dark-muted/50 bg-ink-on-dark/15 text-ink-on-dark';
-  if (rank === 3) return 'border-lavender/60 bg-primary/40 text-lavender';
-  return 'border-deep-border bg-deep text-ink-on-dark-muted';
+  if (rank === 1) return 'border-[#FBBF24]/55 bg-[#3A2408]/80 text-[#FDE68A]';
+  if (rank === 2) return 'border-lavender/40 bg-deep-elevated text-ink-on-dark';
+  if (rank === 3) return 'border-violet/50 bg-primary/40 text-[#E4D7FF]';
+  return 'border-deep-border bg-deep/75 text-ink-on-dark-muted';
 }
 
 export function ProjectorLeaderboardView({
@@ -29,15 +29,18 @@ export function ProjectorLeaderboardView({
   return (
     <section
       aria-label={title}
-      className="flex flex-col rounded-xl border border-deep-border bg-deep-elevated p-5 xl:p-6"
+      className="results-panel-surface flex flex-col rounded-2xl p-5 xl:p-6"
     >
-      <div className="mb-4 flex items-center justify-between gap-2 border-b border-deep-border pb-3">
+      <div className="mb-4 flex items-center justify-between gap-2 border-b border-deep-border/75 pb-3">
         <div className="flex items-center gap-2.5">
           <Trophy className="h-5 w-5 text-lavender" aria-hidden="true" />
           <h2 className="text-lg font-bold tracking-tight text-ink-on-dark xl:text-xl">{title}</h2>
         </div>
         <span className="text-xs font-medium text-ink-on-dark-muted">
-          Top <span className="tabular-nums font-mono font-semibold text-ink-on-dark">{Math.min(limit, entries.length)}</span>
+          Top{' '}
+          <span className="tabular-nums font-mono font-semibold text-ink-on-dark">
+            {Math.min(limit, entries.length)}
+          </span>
         </span>
       </div>
 
@@ -57,12 +60,12 @@ export function ProjectorLeaderboardView({
                 key={entry.participantId}
                 className={`transition-rank flex items-center gap-3 rounded-xl border px-3 py-2.5 xl:px-3.5 ${
                   isTopThree
-                    ? 'border-lavender/40 bg-primary/20'
-                    : 'border-deep-border bg-deep/70'
+                    ? 'border-lavender/35 bg-primary/22'
+                    : 'border-deep-border/75 bg-deep/55'
                 }`}
               >
                 <span
-                  className={`tabular-nums flex h-9 w-9 shrink-0 items-center justify-center rounded-md border font-mono text-base font-bold ${getRankBadgeClasses(
+                  className={`tabular-nums flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border font-mono text-base font-bold ${getRankBadgeClasses(
                     entry.rank,
                   )}`}
                 >
@@ -90,9 +93,9 @@ export function ProjectorLeaderboardView({
                       <span
                         className={`inline-flex items-center gap-0.5 font-mono text-[11px] font-bold ${
                           delta > 0
-                            ? 'text-success-border'
+                            ? 'text-[#6EE7B7]'
                             : delta < 0
-                              ? 'text-danger-border'
+                              ? 'text-[#FCA5A5]'
                               : 'text-ink-on-dark-muted'
                         }`}
                         aria-label={
@@ -122,7 +125,7 @@ export function ProjectorLeaderboardView({
                 </div>
 
                 <div className="shrink-0 text-right">
-                  <p className="tabular-nums font-mono text-xl font-bold text-ink-on-dark xl:text-2xl">
+                  <p className="tabular-nums font-mono text-xl font-bold text-lavender xl:text-2xl">
                     {entry.score}
                   </p>
                 </div>

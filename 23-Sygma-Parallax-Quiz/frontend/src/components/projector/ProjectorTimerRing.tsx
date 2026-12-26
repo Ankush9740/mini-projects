@@ -31,7 +31,9 @@ export function ProjectorTimerRing({
 
   return (
     <div
-      className="relative flex h-24 w-24 shrink-0 items-center justify-center sm:h-28 sm:w-28 xl:h-32 xl:w-32"
+      className={`relative flex h-[clamp(64px,11dvh,118px)] w-[clamp(64px,11dvh,118px)] shrink-0 items-center justify-center rounded-full ${
+        isUrgent ? 'quiz-timer-urgent' : ''
+      }`}
       role="timer"
       aria-live="off"
       aria-label={expired ? 'Time expired' : `${secondsLeft} seconds remaining`}
@@ -43,7 +45,7 @@ export function ProjectorTimerRing({
           r={RADIUS}
           fill="var(--color-timer-surface)"
           stroke="var(--color-timer-track)"
-          strokeWidth="7"
+          strokeWidth="6.5"
         />
         <circle
           cx="50"
@@ -51,7 +53,7 @@ export function ProjectorTimerRing({
           r={RADIUS}
           fill="none"
           stroke={strokeColor}
-          strokeWidth="7"
+          strokeWidth="6.5"
           strokeLinecap="round"
           strokeDasharray={CIRCUMFERENCE}
           strokeDashoffset={dashOffset}
@@ -59,8 +61,8 @@ export function ProjectorTimerRing({
         />
       </svg>
       <span
-        className={`tabular-nums absolute font-mono text-3xl font-bold xl:text-4xl ${
-          isUrgent ? 'text-danger-soft' : expired ? 'text-ink-on-dark-muted' : 'text-ink-on-dark'
+        className={`tabular-nums absolute font-mono text-[clamp(1.35rem,3.6dvh,2.35rem)] font-bold leading-none ${
+          isUrgent ? 'text-[#FECACA]' : expired ? 'text-ink-on-dark-muted' : 'text-ink-on-dark'
         }`}
       >
         {secondsLeft}
