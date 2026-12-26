@@ -589,6 +589,133 @@ textarea {
   }
 }
 
+/* Participant Waiting Lobby refined centerpiece & standby motion */
+@keyframes lobby-halo-breathe {
+  0%, 100% {
+    opacity: 0.42;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.78;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes lobby-standby-beam {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(310%);
+  }
+}
+
+@keyframes lobby-beacon-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  75%, 100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+@keyframes lobby-join-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.lobby-halo {
+  will-change: transform, opacity;
+  animation: lobby-halo-breathe 4.6s ease-in-out infinite;
+}
+
+.lobby-orbital-ring {
+  background: conic-gradient(
+    from var(--parallax-energy-angle),
+    rgba(145, 77, 255, 0) 0deg,
+    rgba(145, 77, 255, 0) 210deg,
+    rgba(145, 77, 255, 0.55) 275deg,
+    rgba(220, 202, 255, 0.95) 332deg,
+    rgba(145, 77, 255, 0.35) 356deg,
+    rgba(145, 77, 255, 0) 360deg
+  );
+  animation: parallax-energy-orbit 6.5s linear infinite;
+}
+
+.lobby-standby-track {
+  position: relative;
+  overflow: hidden;
+  background-color: rgba(185, 154, 255, 0.14);
+}
+
+.lobby-standby-beam {
+  position: absolute;
+  inset-y: 0;
+  left: 0;
+  width: 34%;
+  border-radius: 9999px;
+  background: linear-gradient(
+    90deg,
+    rgba(145, 77, 255, 0) 0%,
+    rgba(145, 77, 255, 0.85) 50%,
+    rgba(223, 208, 255, 0.95) 65%,
+    rgba(145, 77, 255, 0) 100%
+  );
+  will-change: transform;
+  animation: lobby-standby-beam 2.8s var(--ease-snappy) infinite;
+}
+
+.lobby-beacon-ping {
+  animation: lobby-beacon-ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.animate-lobby-join {
+  animation: lobby-join-in 280ms var(--ease-snappy) both;
+}
+
+.lobby-launch-fade {
+  opacity: 0;
+  transform: scale(0.985);
+  transition: opacity 220ms var(--ease-snappy), transform 220ms var(--ease-snappy);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lobby-halo,
+  .lobby-orbital-ring,
+  .lobby-standby-beam,
+  .lobby-beacon-ping,
+  .animate-lobby-join {
+    animation: none !important;
+  }
+
+  .lobby-standby-beam {
+    left: 25%;
+    width: 50%;
+    transform: none;
+  }
+
+  .lobby-orbital-ring {
+    background: rgba(185, 154, 255, 0.45);
+  }
+
+  .lobby-beacon-ping {
+    opacity: 0;
+  }
+
+  .lobby-launch-fade {
+    transition: none;
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
